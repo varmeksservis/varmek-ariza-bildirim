@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Isı Pompası · Arıza Bildirimi</title>
+<style>
+  /* ============ TASARIM TOKENLARI ============
+     Yön: "su ve termal" — ev/işletme sahibi için sakin, güven veren.
+     Teknisyen aracının koyu endüstriyel temasının tam zıttı: aydınlık,
+     yumuşak, tek vurgu rengi (sıcak su = mercan/turuncu) güvenli olmayan
+     uyarılar için, teal (soğuk su) ana marka için. */
+  :root{
+    --bg:#f3f6f7;
+    --surface:#ffffff;
+    --ink:#0f2a30;
+    --ink-soft:#456269;
+    --line:#dde7e9;
+    --teal:#0e7c86;        /* ana marka — soğuk su */
+    --teal-deep:#0a5b63;
+    --teal-wash:#e6f2f3;
+    --warm:#e8651f;        /* uyarı / servis gerekli — sıcak su */
+    --warm-wash:#fdeee6;
+    --good:#1f9d6b;
+    --good-wash:#e4f5ee;
+    --amber:#c98a16;
+    --amber-wash:#fbf2dd;
+    --shadow:0 1px 2px rgba(15,42,48,.05), 0 8px 24px rgba(15,42,48,.06);
+    --r:18px;
+    --r-sm:12px;
+    --maxw:560px;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+  /* ---- üst bar ---- */
+  header{
+    position:sticky;top:0;z-index:30;
+    background:rgba(243,246,247,.86);backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;
+    display:flex;align-items:center;gap:12px;min-height:54px;
+  }
+  .back{
+    border:0;background:var(--surface);color:var(--ink);
+    width:38px;height:38px;border-radius:11px;font-size:20px;cursor:pointer;
+    box-shadow:var(--shadow);display:none;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .back.show{display:flex}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600}
+  .brand .drop{
+    width:26px;height:26px;border-radius:50% 50% 50% 0;
+    background:linear-gradient(135deg,var(--teal),var(--teal-deep));
+    transform:rotate(-45deg);flex:0 0 auto;box-shadow:0 2px 6px rgba(14,124,134,.35);
+  }
+  .brand b{font-weight:700;letter-spacing:-.01em}
+  .brand small{color:var(--ink-soft);font-weight:500;font-size:11px;display:block;margin-top:-3px;letter-spacing:.02em}
+
+  main{flex:1;padding:18px 16px 40px;animation:rise .32s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){main{animation:none}*{transition:none!important}}
+
+  /* ---- HOME hero ---- */
+  .hero{
+    background:linear-gradient(150deg,var(--teal) 0%,var(--teal-deep) 100%);
+    color:#fff;border-radius:var(--r);padding:24px 22px 26px;position:relative;overflow:hidden;
+    box-shadow:0 10px 30px rgba(10,91,99,.28);
+  }
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero::before{content:"";position:absolute;right:24px;bottom:-50px;width:120px;height:120px;
+    border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;font-weight:600}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.18;margin:8px 0 8px;letter-spacing:-.01em}
+  .hero p{margin:0;opacity:.9;font-size:14.5px;max-width:34ch}
+
+  .lead{margin:22px 2px 12px;color:var(--ink-soft);font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+
+  /* ---- seçim kartları ---- */
+  .pick{
+    width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);
+    border-radius:var(--r);padding:17px 16px;display:flex;gap:14px;align-items:center;
+    cursor:pointer;box-shadow:var(--shadow);margin-bottom:12px;transition:transform .12s,box-shadow .12s,border-color .12s;
+  }
+  .pick:active{transform:scale(.985)}
+  .pick:hover{border-color:var(--teal);box-shadow:0 4px 14px rgba(14,124,134,.14)}
+  .pick .ic{
+    width:46px;height:46px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    background:var(--teal-wash);font-size:23px;
+  }
+  .pick .tx{flex:1;min-width:0}
+  .pick .tx b{display:block;font-size:16px;font-weight:650;letter-spacing:-.01em}
+  .pick .tx span{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+  .pick .arr{color:var(--teal);font-size:20px;flex:0 0 auto}
+
+  /* ---- adım başlık ---- */
+  .step-h{margin:2px 2px 18px}
+  .step-h .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .step-h h2{font-family:var(--serif);font-weight:600;font-size:23px;margin:7px 0 6px;letter-spacing:-.01em}
+  .step-h p{margin:0;color:var(--ink-soft);font-size:14px}
+
+  /* ---- seri seçici (segment) ---- */
+  .seg{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:var(--shadow);margin-bottom:20px}
+  .seg button{flex:1;border:0;background:transparent;padding:11px 8px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink-soft);cursor:pointer}
+  .seg button.on{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(14,124,134,.3)}
+
+  /* ---- kod girişi ---- */
+  .codebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .codebox label{display:block;font-size:13px;font-weight:650;margin-bottom:9px}
+  .codeline{display:flex;gap:9px}
+  .codeline input{
+    flex:1;font-size:19px;font-weight:600;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+    background:#fbfdfd;color:var(--ink);font-family:var(--sans);letter-spacing:.04em;min-width:0;
+  }
+  .codeline input:focus{outline:none;border-color:var(--teal);background:#fff}
+  .codeline button{
+    border:0;background:var(--teal);color:#fff;font-weight:700;font-size:15px;padding:0 22px;border-radius:12px;cursor:pointer;flex:0 0 auto;
+  }
+  .codeline button:active{background:var(--teal-deep)}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin-top:11px;line-height:1.55;background:var(--teal-wash);padding:10px 12px;border-radius:10px}
+  .hint b{color:var(--teal-deep)}
+  .err{color:var(--warm);font-size:13px;font-weight:600;margin-top:10px;display:none}
+  .err.show{display:block}
+
+  /* ---- belirti listesi ---- */
+  .symp{
+    width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);
+    border-radius:var(--r-sm);padding:15px 15px;display:flex;gap:13px;align-items:center;
+    cursor:pointer;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .12s,transform .1s;
+  }
+  .symp:active{transform:scale(.99)}
+  .symp:hover{border-color:var(--teal)}
+  .symp .em{font-size:22px;flex:0 0 auto}
+  .symp b{font-weight:600;font-size:15px}
+  .symp .arr{margin-left:auto;color:var(--teal);font-size:18px}
+
+  /* ---- kod listesi (katlanır) ---- */
+  .seeall{display:block;width:100%;text-align:center;border:1px dashed var(--line);background:transparent;color:var(--teal);
+    font-weight:600;font-size:13.5px;padding:12px;border-radius:12px;cursor:pointer;margin-top:4px}
+  .codelist{margin-top:12px;display:none}
+  .codelist.show{display:block}
+  .codelist .row{
+    display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:var(--surface);
+    border-radius:11px;margin-bottom:8px;cursor:pointer;
+  }
+  .codelist .row:hover{border-color:var(--teal)}
+  .codelist .tag{font-weight:700;font-size:13px;color:var(--teal-deep);background:var(--teal-wash);padding:3px 9px;border-radius:7px;flex:0 0 auto;min-width:52px;text-align:center}
+  .codelist .nm{font-size:13.5px;color:var(--ink)}
+  .codelist .sv{margin-left:auto;font-size:16px;flex:0 0 auto}
+
+  /* ---- SONUÇ kartı ---- */
+  .result-top{border-radius:var(--r);padding:18px 17px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+  .result-top.safe{background:linear-gradient(140deg,var(--good),#147a52)}
+  .result-top.service{background:linear-gradient(140deg,var(--warm),#c1490f)}
+  .result-top .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:20px}
+  .result-top .code{font-family:var(--serif);font-size:30px;font-weight:600;margin:11px 0 2px;letter-spacing:.01em}
+  .result-top .nm{font-size:16px;font-weight:600;opacity:.97}
+  .result-top .desc{font-size:13.5px;opacity:.93;margin-top:9px;line-height:1.5}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h3{margin:0 0 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;display:flex;align-items:center;gap:8px}
+
+  /* güvenli kullanıcı adımları — checklist */
+  .check{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .check:last-child{border-bottom:0;padding-bottom:0}
+  .check .n{width:25px;height:25px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+  .check .ct b{display:block;font-size:14.5px;font-weight:600;margin-bottom:2px}
+  .check .ct span{display:block;font-size:13px;color:var(--ink-soft);line-height:1.5}
+
+  .safety-note{background:var(--warm-wash);border:1px solid #f6d3bf;border-radius:12px;padding:12px 13px;font-size:13px;color:#9a3d0c;display:flex;gap:9px;line-height:1.5;margin-bottom:14px}
+  .safety-note .em{flex:0 0 auto;font-size:16px}
+
+  .service-msg{background:var(--amber-wash);border:1px solid #ecd49a;border-radius:12px;padding:13px 14px;font-size:13.5px;color:#7a5408;line-height:1.55;margin-bottom:14px}
+  .service-msg b{color:#5e3f04}
+
+  /* çözüm sorusu — evet/hayır */
+  .resolveq{background:var(--teal-wash);border-radius:14px;padding:15px 15px 16px;text-align:center;margin-bottom:14px}
+  .resolveq p{margin:0 0 13px;font-weight:600;font-size:15px}
+  .yn{display:flex;gap:10px}
+  .yn button{flex:1;border:0;padding:13px;border-radius:12px;font-weight:700;font-size:14.5px;cursor:pointer}
+  .yn .yes{background:var(--good);color:#fff}
+  .yn .no{background:var(--warm);color:#fff}
+
+  /* çözüldü ekranı */
+  .done{text-align:center;padding:18px 10px}
+  .done .big{font-size:54px;margin-bottom:6px}
+  .done h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 6px}
+  .done p{color:var(--ink-soft);margin:0 0 20px}
+
+  /* ---- BİLDİRİM FORMU ---- */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
+  .field input,.field textarea,.field select{
+    width:100%;font-size:15px;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fbfdfd;color:var(--ink);font-family:var(--sans);
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal);background:#fff}
+  .field textarea{resize:vertical;min-height:72px}
+  .field .opt{color:var(--ink-soft);font-weight:500}
+  .twocol{display:flex;gap:11px}
+  .twocol .field{flex:1}
+
+  .summary-chip{display:flex;gap:10px;align-items:center;background:var(--teal-wash);border-radius:12px;padding:11px 13px;margin-bottom:16px}
+  .summary-chip .tag{font-weight:700;font-size:13px;color:var(--teal-deep);background:#fff;padding:4px 9px;border-radius:7px}
+  .summary-chip span{font-size:13.5px;color:var(--ink)}
+
+  .btn-primary{width:100%;border:0;background:var(--warm);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer;box-shadow:0 6px 18px rgba(232,101,31,.3)}
+  .btn-primary:active{background:#c1490f}
+  .btn-primary:disabled{background:#cdd7d9;box-shadow:none;cursor:not-allowed;color:#fff}
+  .btn-ghost{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--teal-deep);font-weight:650;font-size:15px;padding:13px;border-radius:13px;cursor:pointer;margin-top:10px}
+
+  .connect-note{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:14px;line-height:1.5;padding:0 8px}
+
+  /* bildirim alındı ekranı */
+  .sent{text-align:center;padding:14px 8px}
+  .sent .ring{width:78px;height:78px;border-radius:50%;background:var(--good-wash);display:flex;align-items:center;justify-content:center;margin:6px auto 14px;font-size:38px}
+  .sent h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 8px}
+  .sent p{color:var(--ink-soft);margin:0 auto 8px;max-width:36ch;font-size:14px}
+  .ticket{display:inline-block;background:var(--teal-wash);color:var(--teal-deep);font-weight:700;font-family:var(--serif);font-size:18px;letter-spacing:.04em;padding:9px 18px;border-radius:11px;margin:6px 0 20px}
+
+  .preview{text-align:left;background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0 18px;font-size:13px;color:var(--ink-soft);white-space:pre-wrap;line-height:1.6;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+
+  .foot{text-align:center;color:var(--ink-soft);font-size:11.5px;padding:8px 16px 26px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="back" id="backBtn" aria-label="Geri">‹</button>
+    <div class="brand">
+      <div class="drop"></div>
+      <div><b>Isı Pompası</b><small>Arıza Bildirimi</small></div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <div class="foot">Bu uygulama bir ön değerlendirme aracıdır · Onarım işlemleri yalnızca yetkili servis tarafından yapılır</div>
+</div>
+
+<script>
+/* =========================================================================
+   VERİ — projedeki Varm Up 2 ve Silent Pool R32 kullanım kılavuzlarından.
+   Her kod son kullanıcı bakışıyla sınıflandırıldı:
+     safe   = müşterinin güvenle yapabileceği basit kontroller var
+     service= soğutucu gaz / kompresör / elektronik kart / basınç —
+              müşteriye iş yaptırılmaz, doğrudan servise yönlendirilir
+   ========================================================================= */
+
+// Müşterinin güvenle yapabileceği kontrol blokları (yeniden kullanılır)
+const C = {
+  power: {n:"Elektriği kontrol edin", s:"Cihazın sigortasının atmadığından ve şalterin açık olduğundan emin olun. Atmışsa bir kez kaldırın; tekrar atıyorsa dokunmayın."},
+  valves:{n:"Su vanalarını kontrol edin", s:"Cihaza giden ve dönen su vanalarının tam açık olduğunu kontrol edin. Kol boruyla aynı yöndeyse vana açıktır."},
+  filter:{n:"Su filtresini kontrol edin", s:"Tesisattaki pislik tutucu / filtre tıkalıysa su geçişi azalır. Gözle bakın; gözle görülür kir varsa temizletin."},
+  poolpump:{n:"Havuz filtre pompasını kontrol edin", s:"Suyu cihaza havuzun filtre pompası basar. Pompanın çalıştığından ve havuz vanalarının açık olduğundan emin olun."},
+  airflow:{n:"Hava akışını açın", s:"Dış ünitenin önünü kapatan yaprak, kar, eşya veya duvar yakınlığı varsa kaldırın. Fanın önü açık olmalı."},
+  coil:{n:"Ön ızgarayı temizleyin", s:"Cihazın ön kanatçıklarında toz, tüy veya yaprak birikmişse yumuşak fırça/su ile temizleyin (elektrik kapalıyken)."},
+  ambient:{n:"Hava sıcaklığını göz önüne alın", s:"Çok soğuk veya çok sıcak havalarda cihaz kendini korumak için geçici durabilir. Hava normale dönünce çoğu zaman kendiliğinden çalışır."},
+  setting:{n:"Ayarları kontrol edin", s:"Doğru çalışma modunun (ısıtma/soğutma) ve hedef sıcaklığın seçili olduğunu kontrol panelinden doğrulayın."},
+  restart:{n:"Cihazı yeniden başlatın", s:"Elektriği şalterden 1 dakika kapatıp tekrar açın. Geçici bir uyarıysa silinebilir."}
+};
+
+// Ortak kod gövdesi üreticisi
+function F(code, name, sev, type, desc, opts={}){
+  return {code, name, severity:sev, type, desc,
+    safety: opts.safety || null,
+    checks: opts.checks || [],
+    serviceReason: opts.serviceReason || null};
+}
+
+// ---- VARM UP 2 (hava kaynaklı, dahili sirkülasyon pompalı) ----
+const FAULTS_VARMUP = [
+  F("Er03","Su akış hatası","Cihaz koruma amaçlı durur","safe",
+    "Cihaz içinden geçen su debisini yeterli görmüyor ve kompresörü korumak için durdu. En sık nedeni kapalı bir vana veya tıkalı filtredir.",
+    {checks:[C.valves,C.filter,C.power,C.restart],
+     safety:"Yapacağınız tek şey vana ve filtre kontrolü. Bunlar çözmezse su pompası/akış anahtarı kaynaklı olabilir; bu servis işidir."}),
+  F("Er04","Antifriz (donma) koruması","Genelde normal bir koruma","safe",
+    "Soğuk havada cihaz, suyun donmasını önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir; hava ısınınca kendiliğinden geçer.",
+    {checks:[C.ambient,C.valves,C.restart],
+     safety:"Sürekli tekrar ediyorsa veya boruda gerçek donma varsa servise bildirin; donmuş boruya asla basınç uygulamayın."}),
+  F("Er05","Yüksek basınç hatası","Yüksek — kompresör koruması","mixed",
+    "Soğutucu yüksek basınç limitini aştı. En sık nedeni ısının atılamamasıdır: tıkalı ön ızgara, önü kapalı fan veya düşük su debisi. Önce bu basit kontrolleri yapabilirsiniz.",
+    {checks:[C.airflow,C.coil,C.valves,C.filter],
+     safety:"Soğutucu gaz devresine kesinlikle dokunmayın. Hava akışı ve su kontrolleri çözmezse basınç/gaz kaynaklıdır — servis işidir.",
+     serviceReason:"Gaz şarjı, basınç anahtarı veya soğutma devresi sorunu olabilir."}),
+  F("Er06","Düşük basınç hatası","Yüksek — gaz kaçağı olabilir","service",
+    "Soğutucu basıncı çok düştü. Çoğunlukla gaz kaçağı veya tıkalı bir iç parça anlamına gelir; bu yalnızca yetkili soğutma teknisyeninin müdahale edebileceği bir durumdur.",
+    {serviceReason:"Soğutucu gaz kaçağı kontrolü ve dolumu sertifikalı teknisyen gerektirir."}),
+  F("Er09","İletişim hatası","Ekran ↔ kart bağlantısı","service",
+    "Kontrol paneli ile ana elektronik kart arasındaki iletişim koptu. Genelde gevşek bir kablo veya kart sorunudur.",
+    {serviceReason:"Pano içi kablo/kart kontrolü gerektirir, elektrik çarpma riski vardır."}),
+  F("Er10","İnverter iletişim hatası","Elektronik kart","service","Frekans dönüştürme (inverter) modülü ile iletişim sorunu. Kart kaynaklıdır.",
+    {serviceReason:"Elektronik kart değişimi/kontrolü gerektirir."}),
+  F("Er12","Egzoz sıcaklığı çok yüksek","Kompresör koruması","service","Kompresör çıkış sıcaklığı güvenli sınırı aştı. Sensör veya soğutma devresi kaynaklı olabilir.",
+    {serviceReason:"Sensör ve soğutma devresi kontrolü gerektirir."}),
+  F("Er14","Su deposu sensörü arızası","Sıcaklık sensörü","service","Su deposu sıcaklık sensörü hatalı okuyor. Sensör kontrol/değişim gerektirir.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er15","Su girişi sensörü arızası","Sıcaklık sensörü","service","Su giriş sıcaklık sensörü hatalı. Sensör kontrol/değişim gerektirir.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er16","Evaporatör sensörü arızası","Sıcaklık sensörü","service","Evaporatör serpantini sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er18","Egzoz sıcaklığı hatası","Sıcaklık sensörü","service","Egzoz (kompresör çıkışı) sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er20","İnverter modülü koruması","Elektronik güç modülü","service",
+    "İnverter (frekans dönüştürme) modülü kendini korumaya aldı. Ekranda ayrıca bir alt numara (ör. 20.48) görebilirsiniz. Bu tamamen elektronik bir korumadır.",
+    {serviceReason:"Güç elektroniği modülü kontrolü gerektirir; alt kodu servise iletmeniz teşhisi hızlandırır."}),
+  F("Er21","Ortam sıcaklığı sensörü hatası","Sıcaklık sensörü","service","Dış ortam sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er23","Soğutmada aşırı soğuk koruma","Su debisi","safe",
+    "Soğutma modunda çıkış suyu fazla soğudu ve cihaz korumaya geçti. Su debisi düşük veya sistem sıkışmış olabilir.",
+    {checks:[C.valves,C.filter,C.setting],
+     safety:"Vana ve filtre kontrolü çözmezse sensör/debi kaynaklı olabilir; servise bildirin."}),
+  F("Er26","Soğutucu sıcaklık hatası","Sıcaklık sensörü","service","Soğutucu sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er27","Çıkış suyu sensörü arızası","Sıcaklık sensörü","service","Çıkış suyu sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er29","Dönüş gazı sensörü hatası","Sıcaklık sensörü","service","Dönüş gazı sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er32","Çıkış suyu çok sıcak koruması","Su debisi","safe",
+    "Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını, vana ve filtrenin açık olduğunu kontrol edin.",
+    {checks:[C.valves,C.filter,C.setting],
+     safety:"Basit su kontrolleri çözmezse servise bildirin."}),
+  F("Er33","Dış bobin sıcaklığı çok yüksek","Ortam","safe",
+    "Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklık aralığında tutun ve hava akışını açın.",
+    {checks:[C.airflow,C.coil,C.ambient],
+     safety:"Hava akışı düzeltmesi çözmezse servise bildirin."}),
+  F("Er34","İnverter modülü sıcaklığı yüksek","Elektronik","service","Güç modülü aşırı ısındı. Fan/hava akışı veya modül kaynaklı olabilir.",
+    {serviceReason:"Güç modülü ve soğutma kontrolü gerektirir."}),
+  F("Er42","Soğutma serpantini sensörü arızası","Sıcaklık sensörü","service","Soğutma serpantini sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er62","Ekonomizör giriş sıcaklığı hatası","Sıcaklık sensörü","service","Ekonomizör giriş sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er63","Ekonomizör çıkış sıcaklığı arızası","Sıcaklık sensörü","service","Ekonomizör çıkış sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er64","DC fan 1 hatası","Fan motoru","service","1. fan motoru çalışmıyor. Fan veya kart kaynaklı olabilir.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
+  F("Er66","DC fan 2 hatası","Fan motoru","service","2. fan motoru çalışmıyor.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
+  F("Er67","Düşük basınç switch hatası","Basınç anahtarı","service","Düşük basınç anahtarı hatası. Soğutma devresi kaynaklı.",{serviceReason:"Basınç/gaz devresi kontrolü gerektirir."}),
+  F("Er68","Yüksek basınç switch hatası","Basınç anahtarı","service","Yüksek basınç anahtarı hatası.",{serviceReason:"Basınç/gaz devresi kontrolü gerektirir."}),
+  F("Er69","Çok düşük basınç koruması","Gaz kaçağı olabilir","service","Soğutucu basıncı kritik seviyede düşük. Gaz kaçağı olabilir.",{serviceReason:"Soğutucu gaz kontrolü sertifikalı teknisyen gerektirir."}),
+  F("Er70","Çok yüksek basınç koruması","Kompresör koruması","mixed",
+    "Soğutucu basıncı kritik seviyede yüksek. Önce hava akışı ve su debisini kontrol edebilirsiniz.",
+    {checks:[C.airflow,C.coil,C.valves,C.filter],
+     safety:"Soğutucu gaz devresine dokunmayın.",serviceReason:"Çözülmezse gaz/basınç kaynaklıdır."})
+];
+
+// ---- SILENT POOL (havuz ısı pompası — suyu havuz filtre pompası basar, by-pass'lı) ----
+const FAULTS_SILENT = [
+  F("Er03","Su akış hatası","Cihaz koruma amaçlı durur","safe",
+    "Bu bir havuz ısı pompasıdır; suyu havuzun filtre pompası basar. Cihaz yeterli su geçişi görmediği için durdu. En sık nedeni durmuş filtre pompası veya kapalı havuz vanasıdır.",
+    {checks:[C.poolpump,C.valves,C.filter],
+     safety:"Filtre pompası çalışıyor ve vanalar açıksa, sorun by-pass ayarı veya akış anahtarı kaynaklı olabilir; bu ayar servis işidir."}),
+  F("Er04","Kış donma koruması","Genelde normal bir koruma","safe",
+    "Soğuk havada cihaz, suyun donmasını önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir.",
+    {checks:[C.ambient,C.poolpump,C.restart],
+     safety:"Sürekli tekrar ediyorsa servise bildirin."}),
+  F("Er05","Yüksek basınç hatası","Yüksek — kompresör koruması","mixed",
+    "Soğutucu yüksek basınç limitini aştı. En sık neden ısının atılamaması veya düşük su debisidir. Önce hava akışı ve havuz suyu dolaşımını kontrol edebilirsiniz.",
+    {checks:[C.airflow,C.coil,C.poolpump,C.filter],
+     safety:"Soğutucu gaz devresine dokunmayın.",serviceReason:"Çözülmezse su eşanjörü temizliği veya gaz kontrolü gerekir."}),
+  F("Er06","Düşük basınç hatası","Yüksek — gaz kaçağı olabilir","service",
+    "Soğutucu basıncı çok düştü; genelde gaz kaçağı anlamına gelir. Yalnızca yetkili teknisyen müdahale eder.",
+    {serviceReason:"Gaz kaçağı kontrolü ve dolumu sertifikalı teknisyen gerektirir."}),
+  F("Er09","İletişim hatası","Ekran ↔ kart bağlantısı","service","Kontrol paneli ile ana kart arasındaki iletişim koptu. Gevşek kablo veya kart sorunu.",
+    {serviceReason:"Pano içi kablo/kart kontrolü gerektirir."}),
+  F("Er10","İnverter iletişim hatası","Elektronik kart","service","İnverter modülü ile iletişim sorunu. Kart kaynaklıdır.",{serviceReason:"Elektronik kart kontrolü gerektirir."}),
+  F("Er12","Egzoz sıcaklığı çok yüksek","Kompresör koruması","service","Kompresör çıkış sıcaklığı güvenli sınırı aştı.",{serviceReason:"Sensör ve soğutma devresi kontrolü gerektirir."}),
+  F("Er15","Su girişi sensörü arızası","Sıcaklık sensörü","service","Su giriş sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er16","Harici bobin sensörü arızası","Sıcaklık sensörü","service","Dış serpantin sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er18","Egzoz sıcaklığı arızası","Sıcaklık sensörü","service","Egzoz sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er19","DC fan motoru arızası","Fan motoru","service","Fan motoru çalışmıyor. Fan veya kart kaynaklı.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
+  F("Er20","İnverter modülü koruması","Elektronik güç modülü","service",
+    "İnverter modülü kendini korumaya aldı. Ekranda ayrıca bir alt numara (ör. 20.48) görebilirsiniz.",
+    {serviceReason:"Güç elektroniği kontrolü gerektirir; alt kodu servise iletin."}),
+  F("Er21","Ortam sıcaklığı arızası","Sıcaklık sensörü","service","Dış ortam sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er23","Soğutmada aşırı soğuk koruma","Su debisi","safe",
+    "Soğutma çıkış suyu fazla soğudu. Su sisteminin sıkışmadığını kontrol edin.",
+    {checks:[C.poolpump,C.valves,C.filter],safety:"Çözmezse servise bildirin."}),
+  F("Er27","Su çıkış sıcaklığı arızası","Sıcaklık sensörü","service","Çıkış suyu sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er28","Toplam akım aşırı koruması","Voltaj","service","Toplam akım fazla. Genelde besleme voltajı kaynaklı.",
+    {serviceReason:"Elektrik beslemesi ve akım kontrolü gerektirir."}),
+  F("Er29","Dönüş gazı sıcaklığı arızası","Sıcaklık sensörü","service","Dönüş gazı sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
+  F("Er32","Çıkış suyu çok sıcak koruması","Su debisi","safe",
+    "Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını kontrol edin.",
+    {checks:[C.poolpump,C.valves,C.filter],safety:"Çözmezse servise bildirin."}),
+  F("Er33","Dış bobin sıcaklığı çok yüksek","Ortam","safe",
+    "Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklığında tutun, hava akışını açın.",
+    {checks:[C.airflow,C.coil,C.ambient],safety:"Çözmezse servise bildirin."}),
+  F("Er35","Kompresör akım koruması","Voltaj / kompresör","service",
+    "Kompresör akımı fazla. Genelde düşük besleme voltajı, aşırı yük veya termik röle kaynaklıdır.",
+    {serviceReason:"Voltaj, yük ve termik röle ölçümü gerektirir."}),
+  F("Er42","Dahili bobin sıcaklığı arızası","Sıcaklık sensörü","service","İç serpantin sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."})
+];
+
+// ---- BELİRTİ → olası kod eşlemesi (son kullanıcı dili) ----
+const SYMPTOMS = [
+  {em:"🔌", t:"Cihaz hiç çalışmıyor / ekran kapalı", codes:["Er09"], guideService:true,
+   note:"Önce elektriği kontrol edin: sigorta atmış veya şalter kapalı olabilir. Ekran tümden kapalıysa elektrik beslemesi veya kart kaynaklı olabilir."},
+  {em:"🌡️", t:"Su ısınmıyor / yeterince ısınmıyor", codes:["Er03","Er05"], guideService:false,
+   note:"Çoğu zaman su debisi veya hava akışı kaynaklıdır — birkaç basit kontrol çözebilir."},
+  {em:"❄️", t:"Soğutma yapmıyor", codes:["Er05","Er23"], guideService:false,
+   note:"Hava akışı ve ayar kontrolüyle başlayın."},
+  {em:"🚿", t:"Su akışı / debi uyarısı veriyor", codes:["Er03"], guideService:false,
+   note:"Vana ve filtre kontrolü çoğu zaman çözer."},
+  {em:"🧊", t:"Üzerinde aşırı buz / donma var", codes:["Er04"], guideService:false,
+   note:"Soğuk havada bir miktar buz normaldir; donma koruması devreye girer."},
+  {em:"💧", t:"Su sızıntısı / damlama görüyorum", codes:[], guideService:true, leak:true,
+   note:"Hafif yoğuşma damlaması normaldir. Sürekli ve belirgin sızıntı varsa servise bildirin."},
+  {em:"🔊", t:"Anormal ses / titreşim", codes:[], guideService:true, noise:true,
+   note:"Fan önünde gevşek bir cisim olup olmadığını kontrol edin; ses sürüyorsa servise bildirin."},
+  {em:"⚡", t:"Sigorta atıyor / elektrik sorunu", codes:["Er28","Er35"], guideService:true,
+   note:"Sigorta tekrar tekrar atıyorsa cihaza dokunmayın, doğrudan servise bildirin."},
+  {em:"💨", t:"Fan dönmüyor / yavaş dönüyor", codes:["Er19","Er64"], guideService:true,
+   note:"Fan önündeki engelleri kaldırın; dönmüyorsa fan motoru kaynaklı olabilir."},
+  {em:"❓", t:"Ekranda bir hata kodu var", codes:[], guideService:false, gotoCode:true,
+   note:"Hata kodunu girerek adım adım çözüme geçebilirsiniz."}
+];
+
+const SERIES = {
+  varmup:{label:"Varm Up 2", sub:"Hava kaynaklı · R32", faults:FAULTS_VARMUP},
+  silent:{label:"Silent Pool", sub:"Havuz ısı pompası · R32", faults:FAULTS_SILENT}
+};
+
+/* ========================= UYGULAMA DURUMU ========================= */
+const state = {series:"varmup", history:[], report:{}};
+const view = document.getElementById('view');
+const backBtn = document.getElementById('backBtn');
+
+function norm(c){return (c||"").toString().toLowerCase().replace(/[^0-9.]/g,"");} // "Er 03" -> "03"
+function findFault(series, code){
+  const n = norm(code);
+  if(!n) return null;
+  const base = n.split(".")[0];
+  return SERIES[series].faults.find(f => norm(f.code)===base) || null;
+}
+
+function go(fn, push=true){
+  if(push) state.history.push(fn);
+  backBtn.classList.toggle('show', state.history.length>1);
+  view.style.animation='none'; void view.offsetWidth; view.style.animation='';
+  fn();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+backBtn.onclick = ()=>{
+  if(state.history.length>1){ state.history.pop(); const prev=state.history[state.history.length-1];
+    backBtn.classList.toggle('show', state.history.length>1); view.style.animation='none'; void view.offsetWidth; view.style.animation=''; prev(); window.scrollTo({top:0}); }
+};
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ============================ EKRANLAR ============================ */
+
+function home(){
+  view.innerHTML = `
+    <section class="hero">
+      <div class="eyebrow">Isı Pompası Servisi</div>
+      <h1>Cihazınızda bir sorun mu var?</h1>
+      <p>Birkaç adımda nedenini birlikte bulalım. Çözemezsek tek dokunuşla servise iletelim.</p>
+    </section>
+    <div class="lead">Nasıl başlamak istersiniz?</div>
+    <button class="pick" id="byCode">
+      <div class="ic">🔢</div>
+      <div class="tx"><b>Ekrandaki kodu girin</b><span>Cihaz "Er" ile başlayan bir kod gösteriyorsa</span></div>
+      <div class="arr">›</div>
+    </button>
+    <button class="pick" id="bySymptom">
+      <div class="ic">🩺</div>
+      <div class="tx"><b>Belirtiyi seçin</b><span>Kod yoksa, gözlemlediğiniz sorunu seçin</span></div>
+      <div class="arr">›</div>
+    </button>
+  `;
+  document.getElementById('byCode').onclick   = ()=>go(seriesPick.bind(null,'code'));
+  document.getElementById('bySymptom').onclick= ()=>go(seriesPick.bind(null,'symptom'));
+}
+
+function seriesPick(next){
+  view.innerHTML = `
+    <div class="step-h">
+      <div class="kick">Adım 1 / Cihaz</div>
+      <h2>Hangi cihaza sahipsiniz?</h2>
+      <p>Cihazın ön etiketinde veya kullanım kılavuzunda yazar. Emin değilseniz model adına bakın.</p>
+    </div>
+    <button class="pick" data-s="varmup">
+      <div class="ic">🌀</div>
+      <div class="tx"><b>Varm Up 2</b><span>Hava kaynaklı ısı pompası · R32</span></div>
+      <div class="arr">›</div>
+    </button>
+    <button class="pick" data-s="silent">
+      <div class="ic">🏊</div>
+      <div class="tx"><b>Silent Pool</b><span>Havuz ısı pompası · R32</span></div>
+      <div class="arr">›</div>
+    </button>
+  `;
+  view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
+    state.series=b.dataset.s;
+    go(next==='code'?codeEntry:symptomList);
+  });
+}
+
+function codeEntry(){
+  const s=SERIES[state.series];
+  view.innerHTML = `
+    <div class="step-h">
+      <div class="kick">${esc(s.label)} · Adım 2</div>
+      <h2>Hata kodunu girin</h2>
+      <p>Cihaz ekranında gördüğünüz kodu yazın; nedenini ve yapmanız gerekenleri hemen gösterelim.</p>
+    </div>
+    <div class="codebox">
+      <label for="codeInput">📟 Ekranda görünen kod</label>
+      <div class="codeline">
+        <input id="codeInput" inputmode="decimal" placeholder="örn. 03  ·  20.48" autocomplete="off">
+        <button id="solveBtn">Göster</button>
+      </div>
+      <div class="err" id="codeErr"></div>
+      <div class="hint">Sadece <b>sayıyı</b> yazmanız yeterli — "Er" eklemenize gerek yok. <b>Er20</b> için ekranda ayrıca bir alt sayı görürsünüz; onu <b>nokta ile</b> ekleyin: örneğin <b>20.48</b>.</div>
+    </div>
+    <button class="seeall" id="seeAll">Tüm kod listesini göster ▾</button>
+    <div class="codelist" id="codeList"></div>
+  `;
+  const input=document.getElementById('codeInput');
+  const err=document.getElementById('codeErr');
+  const solve=()=>{
+    const v=input.value.trim();
+    if(!v){err.textContent="Lütfen bir hata kodu girin.";err.classList.add('show');return;}
+    const f=findFault(state.series,v);
+    if(!f){err.textContent=`"${esc(v)}" bu cihaz için tanımlı bir kod değil. Kodu doğru okuduğunuzdan emin olun veya listeden seçin.`;err.classList.add('show');return;}
+    err.classList.remove('show');
+    state.report.sub = norm(v).includes('.')?norm(v):null;
+    go(result.bind(null,f));
+  };
+  document.getElementById('solveBtn').onclick=solve;
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
+  input.focus();
+
+  // tüm liste
+  const list=document.getElementById('codeList');
+  list.innerHTML = s.faults.map(f=>`
+    <div class="row" data-c="${esc(f.code)}">
+      <div class="tag">${esc(f.code)}</div>
+      <div class="nm">${esc(f.name)}</div>
+      <div class="sv">${f.type==='safe'?'🟢':f.type==='mixed'?'🟡':'🟠'}</div>
+    </div>`).join('');
+  list.querySelectorAll('.row').forEach(r=>r.onclick=()=>{
+    const f=findFault(state.series,r.dataset.c); state.report.sub=null; go(result.bind(null,f));
+  });
+  document.getElementById('seeAll').onclick=function(){
+    const open=list.classList.toggle('show');
+    this.textContent=open?'Listeyi gizle ▴':'Tüm kod listesini göster ▾';
+  };
+}
+
+function symptomList(){
+  const s=SERIES[state.series];
+  view.innerHTML = `
+    <div class="step-h">
+      <div class="kick">${esc(s.label)} · Adım 2</div>
+      <h2>Ne gözlemliyorsunuz?</h2>
+      <p>Size en yakın belirtiyi seçin. Birden fazla sorun varsa en belirgini ile başlayın.</p>
+    </div>
+    <div id="sympWrap"></div>
+  `;
+  const wrap=document.getElementById('sympWrap');
+  wrap.innerHTML = SYMPTOMS.map((sy,i)=>`
+    <button class="symp" data-i="${i}">
+      <span class="em">${sy.em}</span>
+      <b>${esc(sy.t)}</b>
+      <span class="arr">›</span>
+    </button>`).join('');
+  wrap.querySelectorAll('.symp').forEach(b=>b.onclick=()=>{
+    const sy=SYMPTOMS[+b.dataset.i];
+    if(sy.gotoCode){ go(codeEntry); return; }
+    go(symptomResult.bind(null,sy));
+  });
+}
+
+function symptomResult(sy){
+  const s=SERIES[state.series];
+  // belirtiye bağlı, bu seride var olan kodları çek
+  const matched = (sy.codes||[]).map(c=>findFault(state.series,c)).filter(Boolean);
+  const safeOnes = matched.filter(f=>f.type!=='service');
+
+  let body = `
+    <div class="step-h">
+      <div class="kick">${esc(s.label)} · Belirti</div>
+      <h2>${esc(sy.t)}</h2>
+    </div>
+    <div class="service-msg" style="background:var(--teal-wash);border-color:var(--line);color:var(--ink-soft)">${esc(sy.note)}</div>
+  `;
+
+  if(safeOnes.length){
+    // güvenle yapılabilecek ortak kontrolleri topla (tekrarsız)
+    const seen=new Set(); const checks=[];
+    safeOnes.forEach(f=>f.checks.forEach(ck=>{if(!seen.has(ck.n)){seen.add(ck.n);checks.push(ck);}}));
+    body += `
+      <div class="card">
+        <h3>🟢 Önce şunları kendiniz kontrol edebilirsiniz</h3>
+        ${checks.map((ck,i)=>`
+          <div class="check"><div class="n">${i+1}</div>
+            <div class="ct"><b>${esc(ck.n)}</b><span>${ck.s}</span></div></div>`).join('')}
+      </div>
+      <div class="resolveq">
+        <p>Bu kontrollerden sonra cihaz normale döndü mü?</p>
+        <div class="yn">
+          <button class="yes" id="ynYes">Evet, çalışıyor</button>
+          <button class="no" id="ynNo">Hayır, sürüyor</button>
+        </div>
+      </div>`;
+  } else {
+    body += `
+      <div class="safety-note"><span class="em">⚠️</span><div>Bu belirti çoğunlukla yetkili servis müdahalesi gerektirir. Cihazın iç parçalarına, elektrik panosuna veya soğutucu gaz devresine <b>dokunmayın</b>.</div></div>
+      <button class="btn-primary" id="toService">Servise bildirim oluştur</button>
+      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>`;
+  }
+
+  view.innerHTML = body;
+  if(safeOnes.length){
+    document.getElementById('ynYes').onclick=()=>go(resolved);
+    document.getElementById('ynNo').onclick =()=>{ state.report.fault=safeOnes[0]; state.report.symptom=sy.t; go(reportForm); };
+  } else {
+    state.report.symptom=sy.t; state.report.fault=matched[0]||null;
+    document.getElementById('toService').onclick=()=>go(reportForm);
+    document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+  }
+}
+
+function result(f){
+  const s=SERIES[state.series];
+  const isService = f.type==='service';
+  const subTxt = state.report.sub ? `<div class="summary-chip"><div class="tag">${esc(state.report.sub)}</div><span>Bu alt kodu servise iletmeniz teşhisi hızlandırır.</span></div>`:'';
+
+  let body = `
+    <div class="result-top ${isService?'service':'safe'}">
+      <span class="badge">${isService?'🛠 Servis gerekli':'🟢 Önce siz deneyin'}</span>
+      <div class="code">${esc(f.code)}</div>
+      <div class="nm">${esc(f.name)}</div>
+      <div class="desc">${esc(f.desc)}</div>
+    </div>
+    ${subTxt}
+  `;
+
+  if(f.safety){
+    body += `<div class="safety-note"><span class="em">⚠️</span><div>${f.safety.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</div></div>`;
+  }
+
+  if(f.checks && f.checks.length){
+    body += `
+      <div class="card">
+        <h3>Adım adım kontrol</h3>
+        ${f.checks.map((ck,i)=>`
+          <div class="check"><div class="n">${i+1}</div>
+            <div class="ct"><b>${esc(ck.n)}</b><span>${ck.s}</span></div></div>`).join('')}
+      </div>
+      <div class="resolveq">
+        <p>Bu adımlardan sonra cihaz normale döndü mü?</p>
+        <div class="yn">
+          <button class="yes" id="ynYes">Evet, çalışıyor</button>
+          <button class="no" id="ynNo">Hayır, sürüyor</button>
+        </div>
+      </div>`;
+  } else {
+    // saf servis kodu
+    body += `
+      <div class="service-msg">${f.serviceReason?esc(f.serviceReason)+' ':''}<b>Bu işlem güvenliğiniz için yalnızca yetkili servis tarafından yapılır.</b> Aşağıdan birkaç bilgi girerek bildirim oluşturabilirsiniz.</div>
+      <button class="btn-primary" id="toService">Servise bildirim oluştur</button>
+      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>`;
+  }
+
+  view.innerHTML = body;
+  state.report.fault=f;
+  if(f.checks && f.checks.length){
+    document.getElementById('ynYes').onclick=()=>go(resolved);
+    document.getElementById('ynNo').onclick =()=>go(reportForm);
+  } else {
+    document.getElementById('toService').onclick=()=>go(reportForm);
+    document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+  }
+}
+
+function resolved(){
+  view.innerHTML = `
+    <div class="done">
+      <div class="big">✅</div>
+      <h2>Harika, sorun çözüldü</h2>
+      <p>Cihazınız normale döndü. Sorun kısa sürede tekrarlarsa servise bildirim oluşturmanızı öneririz.</p>
+      <button class="btn-ghost" id="toService" style="margin-top:0">Yine de servise bildir</button>
+      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>
+    </div>`;
+  document.getElementById('toService').onclick=()=>go(reportForm);
+  document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+}
+
+function reportForm(){
+  const s=SERIES[state.series];
+  const f=state.report.fault;
+  const chip = f ? `<div class="summary-chip"><div class="tag">${esc(f.code)}</div><span>${esc(f.name)} — ${esc(s.label)}</span></div>`
+                 : `<div class="summary-chip"><div class="tag">${esc(s.label)}</div><span>${esc(state.report.symptom||'Genel arıza bildirimi')}</span></div>`;
+  view.innerHTML = `
+    <div class="step-h">
+      <div class="kick">Son adım</div>
+      <h2>Servise bildirim</h2>
+      <p>Bilgilerinizi girin; arıza özetiyle birlikte yetkili servise iletilsin.</p>
+    </div>
+    ${chip}
+    <div class="field"><label>Ad Soyad</label><input id="r_name" placeholder="Adınız ve soyadınız"></div>
+    <div class="field"><label>Telefon</label><input id="r_phone" inputmode="tel" placeholder="05xx xxx xx xx"></div>
+    <div class="twocol">
+      <div class="field"><label>Şehir</label><input id="r_city" placeholder="örn. Konya"></div>
+      <div class="field"><label>İlçe <span class="opt">(isteğe bağlı)</span></label><input id="r_dist" placeholder=""></div>
+    </div>
+    <div class="field"><label>Adres <span class="opt">(isteğe bağlı)</span></label><input id="r_addr" placeholder="Cihazın bulunduğu adres"></div>
+    <div class="field"><label>Cihaz seri no <span class="opt">(varsa)</span></label><input id="r_serial" placeholder="Etiketteki seri numarası"></div>
+    <div class="field"><label>Sorunu kısaca anlatın <span class="opt">(isteğe bağlı)</span></label><textarea id="r_desc" placeholder="Ne zaman başladı, ne yaptınız, nasıl davranıyor..."></textarea></div>
+    <button class="btn-primary" id="sendBtn" disabled>Bildirimi gönder</button>
+    <div class="connect-note">Bu sürümde bildirim cihazınızda hazırlanır. Gerçek otomatik gönderim (e-posta / WhatsApp / form) bağlandığında, "Gönder" tek dokunuşla servise ulaşır.</div>
+  `;
+  const name=document.getElementById('r_name'), phone=document.getElementById('r_phone'), btn=document.getElementById('sendBtn');
+  const chk=()=>{btn.disabled = !(name.value.trim() && phone.value.trim());};
+  name.oninput=chk; phone.oninput=chk;
+  btn.onclick=()=>{
+    state.report.customer={
+      name:name.value.trim(), phone:phone.value.trim(),
+      city:document.getElementById('r_city').value.trim(),
+      dist:document.getElementById('r_dist').value.trim(),
+      addr:document.getElementById('r_addr').value.trim(),
+      serial:document.getElementById('r_serial').value.trim(),
+      desc:document.getElementById('r_desc').value.trim()
+    };
+    go(sent);
+  };
+}
+
+function sent(){
+  const r=state.report, s=SERIES[state.series], f=r.fault, c=r.customer||{};
+  const ticket = "VB-" + new Date().toISOString().slice(2,10).replace(/-/g,"") + "-" +
+                 Math.floor(1000+Math.random()*9000);
+  const lines = [
+    `BİLDİRİM NO : ${ticket}`,
+    `TARİH       : ${new Date().toLocaleString('tr-TR')}`,
+    `CİHAZ       : ${s.label} (${s.sub})`,
+    f ? `HATA KODU   : ${f.code} — ${f.name}` : `BELİRTİ     : ${r.symptom||'-'}`,
+    r.sub ? `ALT KOD     : ${r.sub}` : null,
+    `─────────────────────────`,
+    `AD SOYAD    : ${c.name||'-'}`,
+    `TELEFON     : ${c.phone||'-'}`,
+    `ŞEHİR       : ${[c.city,c.dist].filter(Boolean).join(' / ')||'-'}`,
+    c.addr?`ADRES       : ${c.addr}`:null,
+    c.serial?`SERİ NO     : ${c.serial}`:null,
+    c.desc?`AÇIKLAMA    : ${c.desc}`:null
+  ].filter(Boolean).join("\n");
+
+  view.innerHTML = `
+    <div class="sent">
+      <div class="ring">✓</div>
+      <h2>Bildiriminiz hazır</h2>
+      <p>Aşağıdaki özet servise iletilmek üzere oluşturuldu. Bildirim numaranızı saklayın.</p>
+      <div class="ticket">${ticket}</div>
+      <div class="preview">${esc(lines)}</div>
+      <button class="btn-primary" id="copyBtn">Özeti kopyala</button>
+      <button class="btn-ghost" id="newBtn">Yeni bildirim</button>
+    </div>`;
+  document.getElementById('copyBtn').onclick=function(){
+    navigator.clipboard?.writeText(lines).then(()=>{this.textContent="Kopyalandı ✓";},()=>{this.textContent="Kopyalanamadı";});
+  };
+  document.getElementById('newBtn').onclick=()=>{state.report={};state.history=[home];go(home,false);};
+}
+
+/* başlat */
+state.history=[home]; home();
+</script>
+</body>
+</html>
