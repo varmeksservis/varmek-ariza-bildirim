@@ -1,165 +1,93 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Isı Pompası · Arıza Bildirimi</title>
+<title>Heat Pump · Fault Report</title>
 <style>
-  /* ============ TASARIM TOKENLARI ============
-     Yön: "su ve termal" — ev/işletme sahibi için sakin, güven veren.
-     Teknisyen aracının koyu endüstriyel temasının tam zıttı: aydınlık,
-     yumuşak, tek vurgu rengi (sıcak su = mercan/turuncu) güvenli olmayan
-     uyarılar için, teal (soğuk su) ana marka için. */
   :root{
-    --bg:#f3f6f7;
-    --surface:#ffffff;
-    --ink:#0f2a30;
-    --ink-soft:#456269;
-    --line:#dde7e9;
-    --teal:#0e7c86;        /* ana marka — soğuk su */
-    --teal-deep:#0a5b63;
-    --teal-wash:#e6f2f3;
-    --warm:#e8651f;        /* uyarı / servis gerekli — sıcak su */
-    --warm-wash:#fdeee6;
-    --good:#1f9d6b;
-    --good-wash:#e4f5ee;
-    --amber:#c98a16;
-    --amber-wash:#fbf2dd;
+    --bg:#f3f6f7; --surface:#ffffff; --ink:#0f2a30; --ink-soft:#456269; --line:#dde7e9;
+    --teal:#0e7c86; --teal-deep:#0a5b63; --teal-wash:#e6f2f3;
+    --warm:#e8651f; --warm-wash:#fdeee6; --good:#1f9d6b; --good-wash:#e4f5ee;
+    --amber:#c98a16; --amber-wash:#fbf2dd;
     --shadow:0 1px 2px rgba(15,42,48,.05), 0 8px 24px rgba(15,42,48,.06);
-    --r:18px;
-    --r-sm:12px;
-    --maxw:560px;
+    --r:18px; --r-sm:12px; --maxw:560px;
     --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:var(--sans);
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    padding:0 0 env(safe-area-inset-bottom);
-  }
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 env(safe-area-inset-bottom)}
   .wrap{max-width:var(--maxw);margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 
-  /* ---- üst bar ---- */
-  header{
-    position:sticky;top:0;z-index:30;
-    background:rgba(243,246,247,.86);backdrop-filter:saturate(180%) blur(12px);
-    border-bottom:1px solid var(--line);
-    padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;
-    display:flex;align-items:center;gap:12px;min-height:54px;
-  }
-  .back{
-    border:0;background:var(--surface);color:var(--ink);
-    width:38px;height:38px;border-radius:11px;font-size:20px;cursor:pointer;
-    box-shadow:var(--shadow);display:none;align-items:center;justify-content:center;flex:0 0 auto;
-  }
+  header{position:sticky;top:0;z-index:30;background:rgba(243,246,247,.86);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;min-height:54px}
+  .back{border:0;background:var(--surface);color:var(--ink);width:38px;height:38px;border-radius:11px;font-size:20px;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;justify-content:center;flex:0 0 auto}
   .back.show{display:flex}
-  .brand{display:flex;align-items:center;gap:9px;font-weight:600}
-  .brand .drop{
-    width:26px;height:26px;border-radius:50% 50% 50% 0;
-    background:linear-gradient(135deg,var(--teal),var(--teal-deep));
-    transform:rotate(-45deg);flex:0 0 auto;box-shadow:0 2px 6px rgba(14,124,134,.35);
-  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;flex:1;min-width:0}
+  .brand .drop{width:26px;height:26px;border-radius:50% 50% 50% 0;background:linear-gradient(135deg,var(--teal),var(--teal-deep));transform:rotate(-45deg);flex:0 0 auto;box-shadow:0 2px 6px rgba(14,124,134,.35)}
   .brand b{font-weight:700;letter-spacing:-.01em}
   .brand small{color:var(--ink-soft);font-weight:500;font-size:11px;display:block;margin-top:-3px;letter-spacing:.02em}
+
+  /* dil seçici */
+  .lang{display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:var(--shadow);flex:0 0 auto}
+  .lang button{border:0;background:transparent;color:var(--ink-soft);font-weight:700;font-size:12px;padding:6px 9px;border-radius:7px;cursor:pointer;letter-spacing:.02em}
+  .lang button.on{background:var(--teal);color:#fff}
 
   main{flex:1;padding:18px 16px 40px;animation:rise .32s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){main{animation:none}*{transition:none!important}}
 
-  /* ---- HOME hero ---- */
-  .hero{
-    background:linear-gradient(150deg,var(--teal) 0%,var(--teal-deep) 100%);
-    color:#fff;border-radius:var(--r);padding:24px 22px 26px;position:relative;overflow:hidden;
-    box-shadow:0 10px 30px rgba(10,91,99,.28);
-  }
-  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
-    border-radius:50%;background:rgba(255,255,255,.08)}
-  .hero::before{content:"";position:absolute;right:24px;bottom:-50px;width:120px;height:120px;
-    border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero{background:linear-gradient(150deg,var(--teal) 0%,var(--teal-deep) 100%);color:#fff;border-radius:var(--r);padding:24px 22px 26px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(10,91,99,.28)}
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero::before{content:"";position:absolute;right:24px;bottom:-50px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06)}
   .hero .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;font-weight:600}
-  .hero h1{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.18;margin:8px 0 8px;letter-spacing:-.01em}
-  .hero p{margin:0;opacity:.9;font-size:14.5px;max-width:34ch}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.18;margin:8px 0 8px;letter-spacing:-.01em}
+  .hero p{margin:0;opacity:.9;font-size:14.5px;max-width:38ch}
 
   .lead{margin:22px 2px 12px;color:var(--ink-soft);font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 
-  /* ---- seçim kartları ---- */
-  .pick{
-    width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);
-    border-radius:var(--r);padding:17px 16px;display:flex;gap:14px;align-items:center;
-    cursor:pointer;box-shadow:var(--shadow);margin-bottom:12px;transition:transform .12s,box-shadow .12s,border-color .12s;
-  }
+  .pick{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:17px 16px;display:flex;gap:14px;align-items:center;cursor:pointer;box-shadow:var(--shadow);margin-bottom:12px;transition:transform .12s,box-shadow .12s,border-color .12s}
   .pick:active{transform:scale(.985)}
   .pick:hover{border-color:var(--teal);box-shadow:0 4px 14px rgba(14,124,134,.14)}
-  .pick .ic{
-    width:46px;height:46px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-    background:var(--teal-wash);font-size:23px;
-  }
+  .pick .ic{width:46px;height:46px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--teal-wash);font-size:23px}
   .pick .tx{flex:1;min-width:0}
   .pick .tx b{display:block;font-size:16px;font-weight:650;letter-spacing:-.01em}
   .pick .tx span{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
   .pick .arr{color:var(--teal);font-size:20px;flex:0 0 auto}
 
-  /* ---- adım başlık ---- */
   .step-h{margin:2px 2px 18px}
   .step-h .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
   .step-h h2{font-family:var(--serif);font-weight:600;font-size:23px;margin:7px 0 6px;letter-spacing:-.01em}
   .step-h p{margin:0;color:var(--ink-soft);font-size:14px}
 
-  /* ---- seri seçici (segment) ---- */
-  .seg{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:var(--shadow);margin-bottom:20px}
-  .seg button{flex:1;border:0;background:transparent;padding:11px 8px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink-soft);cursor:pointer}
-  .seg button.on{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(14,124,134,.3)}
-
-  /* ---- kod girişi ---- */
   .codebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;box-shadow:var(--shadow);margin-bottom:18px}
   .codebox label{display:block;font-size:13px;font-weight:650;margin-bottom:9px}
   .codeline{display:flex;gap:9px}
-  .codeline input{
-    flex:1;font-size:19px;font-weight:600;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
-    background:#fbfdfd;color:var(--ink);font-family:var(--sans);letter-spacing:.04em;min-width:0;
-  }
+  .codeline input{flex:1;font-size:19px;font-weight:600;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfd;color:var(--ink);font-family:var(--sans);letter-spacing:.04em;min-width:0}
   .codeline input:focus{outline:none;border-color:var(--teal);background:#fff}
-  .codeline button{
-    border:0;background:var(--teal);color:#fff;font-weight:700;font-size:15px;padding:0 22px;border-radius:12px;cursor:pointer;flex:0 0 auto;
-  }
+  .codeline button{border:0;background:var(--teal);color:#fff;font-weight:700;font-size:15px;padding:0 22px;border-radius:12px;cursor:pointer;flex:0 0 auto}
   .codeline button:active{background:var(--teal-deep)}
   .hint{font-size:12.5px;color:var(--ink-soft);margin-top:11px;line-height:1.55;background:var(--teal-wash);padding:10px 12px;border-radius:10px}
   .hint b{color:var(--teal-deep)}
   .err{color:var(--warm);font-size:13px;font-weight:600;margin-top:10px;display:none}
   .err.show{display:block}
 
-  /* ---- belirti listesi ---- */
-  .symp{
-    width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);
-    border-radius:var(--r-sm);padding:15px 15px;display:flex;gap:13px;align-items:center;
-    cursor:pointer;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .12s,transform .1s;
-  }
+  .symp{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:15px 15px;display:flex;gap:13px;align-items:center;cursor:pointer;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .12s,transform .1s}
   .symp:active{transform:scale(.99)}
   .symp:hover{border-color:var(--teal)}
   .symp .em{font-size:22px;flex:0 0 auto}
   .symp b{font-weight:600;font-size:15px}
   .symp .arr{margin-left:auto;color:var(--teal);font-size:18px}
 
-  /* ---- kod listesi (katlanır) ---- */
-  .seeall{display:block;width:100%;text-align:center;border:1px dashed var(--line);background:transparent;color:var(--teal);
-    font-weight:600;font-size:13.5px;padding:12px;border-radius:12px;cursor:pointer;margin-top:4px}
+  .seeall{display:block;width:100%;text-align:center;border:1px dashed var(--line);background:transparent;color:var(--teal);font-weight:600;font-size:13.5px;padding:12px;border-radius:12px;cursor:pointer;margin-top:4px}
   .codelist{margin-top:12px;display:none}
   .codelist.show{display:block}
-  .codelist .row{
-    display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:var(--surface);
-    border-radius:11px;margin-bottom:8px;cursor:pointer;
-  }
+  .codelist .row{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:11px;margin-bottom:8px;cursor:pointer}
   .codelist .row:hover{border-color:var(--teal)}
   .codelist .tag{font-weight:700;font-size:13px;color:var(--teal-deep);background:var(--teal-wash);padding:3px 9px;border-radius:7px;flex:0 0 auto;min-width:52px;text-align:center}
   .codelist .nm{font-size:13.5px;color:var(--ink)}
   .codelist .sv{margin-left:auto;font-size:16px;flex:0 0 auto}
 
-  /* ---- SONUÇ kartı ---- */
   .result-top{border-radius:var(--r);padding:18px 17px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
   .result-top.safe{background:linear-gradient(140deg,var(--good),#147a52)}
   .result-top.service{background:linear-gradient(140deg,var(--warm),#c1490f)}
@@ -171,7 +99,6 @@
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px;box-shadow:var(--shadow);margin-bottom:14px}
   .card h3{margin:0 0 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;display:flex;align-items:center;gap:8px}
 
-  /* güvenli kullanıcı adımları — checklist */
   .check{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
   .check:last-child{border-bottom:0;padding-bottom:0}
   .check .n{width:25px;height:25px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
@@ -180,11 +107,9 @@
 
   .safety-note{background:var(--warm-wash);border:1px solid #f6d3bf;border-radius:12px;padding:12px 13px;font-size:13px;color:#9a3d0c;display:flex;gap:9px;line-height:1.5;margin-bottom:14px}
   .safety-note .em{flex:0 0 auto;font-size:16px}
-
   .service-msg{background:var(--amber-wash);border:1px solid #ecd49a;border-radius:12px;padding:13px 14px;font-size:13.5px;color:#7a5408;line-height:1.55;margin-bottom:14px}
   .service-msg b{color:#5e3f04}
 
-  /* çözüm sorusu — evet/hayır */
   .resolveq{background:var(--teal-wash);border-radius:14px;padding:15px 15px 16px;text-align:center;margin-bottom:14px}
   .resolveq p{margin:0 0 13px;font-weight:600;font-size:15px}
   .yn{display:flex;gap:10px}
@@ -192,42 +117,36 @@
   .yn .yes{background:var(--good);color:#fff}
   .yn .no{background:var(--warm);color:#fff}
 
-  /* çözüldü ekranı */
   .done{text-align:center;padding:18px 10px}
   .done .big{font-size:54px;margin-bottom:6px}
   .done h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 6px}
   .done p{color:var(--ink-soft);margin:0 0 20px}
 
-  /* ---- BİLDİRİM FORMU ---- */
   .field{margin-bottom:14px}
   .field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
-  .field input,.field textarea,.field select{
-    width:100%;font-size:15px;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fbfdfd;color:var(--ink);font-family:var(--sans);
-  }
+  .field input,.field textarea,.field select{width:100%;font-size:15px;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fbfdfd;color:var(--ink);font-family:var(--sans)}
   .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal);background:#fff}
   .field textarea{resize:vertical;min-height:72px}
   .field .opt{color:var(--ink-soft);font-weight:500}
-  .twocol{display:flex;gap:11px}
-  .twocol .field{flex:1}
+  .phone{display:flex;gap:9px}
+  .phone select{flex:0 0 116px;font-weight:600}
+  .phone input{flex:1}
 
   .summary-chip{display:flex;gap:10px;align-items:center;background:var(--teal-wash);border-radius:12px;padding:11px 13px;margin-bottom:16px}
-  .summary-chip .tag{font-weight:700;font-size:13px;color:var(--teal-deep);background:#fff;padding:4px 9px;border-radius:7px}
+  .summary-chip .tag{font-weight:700;font-size:13px;color:var(--teal-deep);background:#fff;padding:4px 9px;border-radius:7px;flex:0 0 auto}
   .summary-chip span{font-size:13.5px;color:var(--ink)}
 
   .btn-primary{width:100%;border:0;background:var(--warm);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer;box-shadow:0 6px 18px rgba(232,101,31,.3)}
   .btn-primary:active{background:#c1490f}
   .btn-primary:disabled{background:#cdd7d9;box-shadow:none;cursor:not-allowed;color:#fff}
   .btn-ghost{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--teal-deep);font-weight:650;font-size:15px;padding:13px;border-radius:13px;cursor:pointer;margin-top:10px}
-
   .connect-note{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:14px;line-height:1.5;padding:0 8px}
 
-  /* bildirim alındı ekranı */
   .sent{text-align:center;padding:14px 8px}
   .sent .ring{width:78px;height:78px;border-radius:50%;background:var(--good-wash);display:flex;align-items:center;justify-content:center;margin:6px auto 14px;font-size:38px}
   .sent h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 8px}
-  .sent p{color:var(--ink-soft);margin:0 auto 8px;max-width:36ch;font-size:14px}
+  .sent p{color:var(--ink-soft);margin:0 auto 8px;max-width:38ch;font-size:14px}
   .ticket{display:inline-block;background:var(--teal-wash);color:var(--teal-deep);font-weight:700;font-family:var(--serif);font-size:18px;letter-spacing:.04em;padding:9px 18px;border-radius:11px;margin:6px 0 20px}
-
   .preview{text-align:left;background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0 18px;font-size:13px;color:var(--ink-soft);white-space:pre-wrap;line-height:1.6;font-family:ui-monospace,'SF Mono',Menlo,monospace}
 
   .foot{text-align:center;color:var(--ink-soft);font-size:11.5px;padding:8px 16px 26px}
@@ -237,486 +156,601 @@
 <body>
 <div class="wrap">
   <header>
-    <button class="back" id="backBtn" aria-label="Geri">‹</button>
+    <button class="back" id="backBtn" aria-label="Back">‹</button>
     <div class="brand">
       <div class="drop"></div>
-      <div><b>Isı Pompası</b><small>Arıza Bildirimi</small></div>
+      <div><b id="brandName">Heat Pump</b><small id="brandSub">Fault Report</small></div>
+    </div>
+    <div class="lang" id="langPick">
+      <button data-l="en" class="on">EN</button>
+      <button data-l="de">DE</button>
+      <button data-l="tr">TR</button>
     </div>
   </header>
   <main id="view"></main>
-  <div class="foot">Bu uygulama bir ön değerlendirme aracıdır · Onarım işlemleri yalnızca yetkili servis tarafından yapılır</div>
+  <div class="foot" id="footNote"></div>
 </div>
 
 <script>
 /* =========================================================================
-   VERİ — projedeki Varm Up 2 ve Silent Pool R32 kullanım kılavuzlarından.
-   Her kod son kullanıcı bakışıyla sınıflandırıldı:
-     safe   = müşterinin güvenle yapabileceği basit kontroller var
-     service= soğutucu gaz / kompresör / elektronik kart / basınç —
-              müşteriye iş yaptırılmaz, doğrudan servise yönlendirilir
+   ÇOK DİLLİ — EN (varsayılan) / DE / TR
+   Veri: Varm Up 2 ve Silent Pool R32 kullanım kılavuzları (proje dosyaları).
+   Her metin {en,de,tr}. Hata kodu sınıfı:
+     safe    = kullanıcının güvenle yapabileceği kontroller var
+     mixed   = önce güvenli kontroller, çözülmezse servis
+     service = gaz/kompresör/elektronik/basınç -> doğrudan servis
    ========================================================================= */
 
-// Müşterinin güvenle yapabileceği kontrol blokları (yeniden kullanılır)
-const C = {
-  power: {n:"Elektriği kontrol edin", s:"Cihazın sigortasının atmadığından ve şalterin açık olduğundan emin olun. Atmışsa bir kez kaldırın; tekrar atıyorsa dokunmayın."},
-  valves:{n:"Su vanalarını kontrol edin", s:"Cihaza giden ve dönen su vanalarının tam açık olduğunu kontrol edin. Kol boruyla aynı yöndeyse vana açıktır."},
-  filter:{n:"Su filtresini kontrol edin", s:"Tesisattaki pislik tutucu / filtre tıkalıysa su geçişi azalır. Gözle bakın; gözle görülür kir varsa temizletin."},
-  poolpump:{n:"Havuz filtre pompasını kontrol edin", s:"Suyu cihaza havuzun filtre pompası basar. Pompanın çalıştığından ve havuz vanalarının açık olduğundan emin olun."},
-  airflow:{n:"Hava akışını açın", s:"Dış ünitenin önünü kapatan yaprak, kar, eşya veya duvar yakınlığı varsa kaldırın. Fanın önü açık olmalı."},
-  coil:{n:"Ön ızgarayı temizleyin", s:"Cihazın ön kanatçıklarında toz, tüy veya yaprak birikmişse yumuşak fırça/su ile temizleyin (elektrik kapalıyken)."},
-  ambient:{n:"Hava sıcaklığını göz önüne alın", s:"Çok soğuk veya çok sıcak havalarda cihaz kendini korumak için geçici durabilir. Hava normale dönünce çoğu zaman kendiliğinden çalışır."},
-  setting:{n:"Ayarları kontrol edin", s:"Doğru çalışma modunun (ısıtma/soğutma) ve hedef sıcaklığın seçili olduğunu kontrol panelinden doğrulayın."},
-  restart:{n:"Cihazı yeniden başlatın", s:"Elektriği şalterden 1 dakika kapatıp tekrar açın. Geçici bir uyarıysa silinebilir."}
+let LANG = (navigator.language||'en').slice(0,2);
+if(!['en','de','tr'].includes(LANG)) LANG='en';
+
+function t(o){ if(o==null) return ''; if(typeof o==='string') return o; return o[LANG]||o.en||''; }
+
+/* ---- arayüz sözlüğü ---- */
+const UI = {
+  brand:        {en:"Heat Pump",      de:"Wärmepumpe",       tr:"Isı Pompası"},
+  brandSub:     {en:"Fault Report",   de:"Störungsmeldung",  tr:"Arıza Bildirimi"},
+  foot:         {en:"This app is a pre-assessment tool · Repairs are carried out only by authorised service.",
+                 de:"Diese App ist ein Vorab-Prüftool · Reparaturen werden nur vom autorisierten Service durchgeführt.",
+                 tr:"Bu uygulama bir ön değerlendirme aracıdır · Onarımlar yalnızca yetkili servis tarafından yapılır."},
+  heroEyebrow:  {en:"Heat Pump Service", de:"Wärmepumpen-Service", tr:"Isı Pompası Servisi"},
+  heroH1:       {en:"Having a problem with your unit?", de:"Probleme mit Ihrem Gerät?", tr:"Cihazınızda bir sorun mu var?"},
+  heroP:        {en:"Let's find the cause together in a few steps. If we can't fix it, we'll send it to service with one tap.",
+                 de:"Finden wir die Ursache gemeinsam in wenigen Schritten. Wenn wir es nicht lösen können, senden wir es mit einem Tippen an den Service.",
+                 tr:"Birkaç adımda nedenini birlikte bulalım. Çözemezsek tek dokunuşla servise iletelim."},
+  howStart:     {en:"How would you like to start?", de:"Wie möchten Sie beginnen?", tr:"Nasıl başlamak istersiniz?"},
+  byCodeT:      {en:"Enter the code on the screen", de:"Code auf dem Display eingeben", tr:"Ekrandaki kodu girin"},
+  byCodeS:      {en:'If the unit shows a code starting with "Er"', de:'Wenn das Gerät einen Code mit „Er” anzeigt', tr:'Cihaz "Er" ile başlayan bir kod gösteriyorsa'},
+  bySympT:      {en:"Choose a symptom", de:"Symptom auswählen", tr:"Belirtiyi seçin"},
+  bySympS:      {en:"No code? Select what you observe", de:"Kein Code? Wählen Sie, was Sie beobachten", tr:"Kod yoksa, gözlemlediğiniz sorunu seçin"},
+
+  step1:        {en:"Step 1 / Device", de:"Schritt 1 / Gerät", tr:"Adım 1 / Cihaz"},
+  whichDevice:  {en:"Which device do you have?", de:"Welches Gerät haben Sie?", tr:"Hangi cihaza sahipsiniz?"},
+  whichDeviceS: {en:"It's printed on the front label or in the manual. If unsure, check the model name.",
+                 de:"Steht auf dem Typenschild oder in der Anleitung. Im Zweifel den Modellnamen prüfen.",
+                 tr:"Cihazın ön etiketinde veya kılavuzda yazar. Emin değilseniz model adına bakın."},
+  varmupSub:    {en:"Air source heat pump · R32", de:"Luft-Wärmepumpe · R32", tr:"Hava kaynaklı ısı pompası · R32"},
+  silentSub:    {en:"Pool heat pump · R32", de:"Pool-Wärmepumpe · R32", tr:"Havuz ısı pompası · R32"},
+
+  step2code:    {en:"Step 2", de:"Schritt 2", tr:"Adım 2"},
+  enterCode:    {en:"Enter the fault code", de:"Fehlercode eingeben", tr:"Hata kodunu girin"},
+  enterCodeS:   {en:"Type the code shown on the unit; we'll show the cause and what to do right away.",
+                 de:"Geben Sie den angezeigten Code ein; wir zeigen sofort die Ursache und was zu tun ist.",
+                 tr:"Cihazda gördüğünüz kodu yazın; nedenini ve yapmanız gerekenleri hemen gösterelim."},
+  codeLabel:    {en:"📟 Code shown on display", de:"📟 Angezeigter Code", tr:"📟 Ekranda görünen kod"},
+  show:         {en:"Show", de:"Anzeigen", tr:"Göster"},
+  codeHint:     {en:'Just type the <b>number</b> — no need to add "Er". For <b>Er20</b> the screen also shows a sub-number; add it <b>with a dot</b>, e.g. <b>20.48</b>.',
+                 de:'Geben Sie nur die <b>Zahl</b> ein — kein „Er” nötig. Bei <b>Er20</b> zeigt das Display zusätzlich eine Unternummer; fügen Sie sie <b>mit Punkt</b> hinzu, z. B. <b>20.48</b>.',
+                 tr:'Sadece <b>sayıyı</b> yazın — "Er" eklemenize gerek yok. <b>Er20</b> için ekranda ayrıca bir alt sayı görürsünüz; onu <b>nokta ile</b> ekleyin, örn. <b>20.48</b>.'},
+  errEmpty:     {en:"Please enter a fault code.", de:"Bitte einen Fehlercode eingeben.", tr:"Lütfen bir hata kodu girin."},
+  errInvalid:   {en:'is not a defined code for this device. Check the code or pick it from the list.',
+                 de:'ist kein gültiger Code für dieses Gerät. Code prüfen oder aus der Liste wählen.',
+                 tr:'bu cihaz için tanımlı bir kod değil. Kodu kontrol edin veya listeden seçin.'},
+  showAll:      {en:"Show full code list ▾", de:"Vollständige Codeliste ▾", tr:"Tüm kod listesini göster ▾"},
+  hideList:     {en:"Hide list ▴", de:"Liste ausblenden ▴", tr:"Listeyi gizle ▴"},
+
+  whatObserve:  {en:"What do you observe?", de:"Was beobachten Sie?", tr:"Ne gözlemliyorsunuz?"},
+  whatObserveS: {en:"Pick the closest symptom. If there are several, start with the most obvious.",
+                 de:"Wählen Sie das passendste Symptom. Bei mehreren mit dem deutlichsten beginnen.",
+                 tr:"Size en yakın belirtiyi seçin. Birden fazlaysa en belirgini ile başlayın."},
+  symptomKick:  {en:"Symptom", de:"Symptom", tr:"Belirti"},
+
+  badgeSafe:    {en:"🟢 Try this first", de:"🟢 Zuerst selbst prüfen", tr:"🟢 Önce siz deneyin"},
+  badgeService: {en:"🛠 Service needed", de:"🛠 Service nötig", tr:"🛠 Servis gerekli"},
+  checkTitle:   {en:"Step-by-step check", de:"Schritt-für-Schritt prüfen", tr:"Adım adım kontrol"},
+  checkFirst:   {en:"🟢 You can check these yourself first", de:"🟢 Das können Sie zuerst selbst prüfen", tr:"🟢 Önce şunları kendiniz kontrol edebilirsiniz"},
+  resolvedQ:    {en:"After these steps, is the unit working again?", de:"Funktioniert das Gerät nach diesen Schritten wieder?", tr:"Bu adımlardan sonra cihaz normale döndü mü?"},
+  ynYes:        {en:"Yes, it works", de:"Ja, es funktioniert", tr:"Evet, çalışıyor"},
+  ynNo:         {en:"No, still failing", de:"Nein, immer noch", tr:"Hayır, sürüyor"},
+  serviceOnly:  {en:"<b>For your safety this is carried out only by authorised service.</b> Enter a few details below to create a report.",
+                 de:"<b>Zu Ihrer Sicherheit wird dies nur vom autorisierten Service durchgeführt.</b> Geben Sie unten einige Angaben ein, um eine Meldung zu erstellen.",
+                 tr:"<b>Güvenliğiniz için bu işlem yalnızca yetkili servis tarafından yapılır.</b> Bildirim oluşturmak için aşağıya birkaç bilgi girin."},
+  serviceGeneric:{en:"This symptom usually needs authorised service. Do <b>not</b> touch internal parts, the electrical panel or the refrigerant circuit.",
+                 de:"Dieses Symptom erfordert meist den autorisierten Service. Berühren Sie <b>keine</b> Innenteile, den Schaltkasten oder den Kältekreis.",
+                 tr:"Bu belirti çoğunlukla yetkili servis gerektirir. İç parçalara, elektrik panosuna veya soğutucu devresine <b>dokunmayın</b>."},
+  toService:    {en:"Create service report", de:"Servicemeldung erstellen", tr:"Servise bildirim oluştur"},
+  backHome:     {en:"Back to home", de:"Zur Startseite", tr:"Ana sayfaya dön"},
+  subCodeNote:  {en:"Sharing this sub-code with service speeds up diagnosis.", de:"Dieser Untercode beschleunigt die Diagnose im Service.", tr:"Bu alt kodu servise iletmeniz teşhisi hızlandırır."},
+
+  resolvedH:    {en:"Great, the problem is solved", de:"Super, das Problem ist gelöst", tr:"Harika, sorun çözüldü"},
+  resolvedP:    {en:"Your unit is back to normal. If it recurs soon, we recommend creating a service report.",
+                 de:"Ihr Gerät läuft wieder normal. Wenn es bald erneut auftritt, empfehlen wir eine Servicemeldung.",
+                 tr:"Cihazınız normale döndü. Sorun kısa sürede tekrarlarsa servise bildirim oluşturmanızı öneririz."},
+  reportAnyway: {en:"Report to service anyway", de:"Trotzdem an Service melden", tr:"Yine de servise bildir"},
+
+  lastStep:     {en:"Final step", de:"Letzter Schritt", tr:"Son adım"},
+  reportH:      {en:"Service report", de:"Servicemeldung", tr:"Servise bildirim"},
+  reportP:      {en:"Enter your details; they'll be sent to authorised service with the fault summary.",
+                 de:"Geben Sie Ihre Daten ein; sie werden mit der Fehlerzusammenfassung an den autorisierten Service gesendet.",
+                 tr:"Bilgilerinizi girin; arıza özetiyle birlikte yetkili servise iletilsin."},
+  fName:        {en:"Full name", de:"Vollständiger Name", tr:"Ad Soyad"},
+  fNamePh:      {en:"Your full name", de:"Ihr vollständiger Name", tr:"Adınız ve soyadınız"},
+  fPhone:       {en:"Phone", de:"Telefon", tr:"Telefon"},
+  fEmail:       {en:"Email", de:"E-Mail", tr:"E-posta"},
+  fEmailPh:     {en:"you@example.com", de:"sie@beispiel.de", tr:"ornek@eposta.com"},
+  fCountry:     {en:"Country", de:"Land", tr:"Ülke"},
+  fCity:        {en:"City", de:"Stadt", tr:"Şehir"},
+  fAddress:     {en:"Address", de:"Adresse", tr:"Adres"},
+  fAddressPh:   {en:"Where the unit is located", de:"Standort des Geräts", tr:"Cihazın bulunduğu adres"},
+  fSerial:      {en:"Device serial no.", de:"Geräte-Seriennummer", tr:"Cihaz seri no"},
+  fSerialPh:    {en:"Serial number on the label", de:"Seriennummer auf dem Etikett", tr:"Etiketteki seri numarası"},
+  fDesc:        {en:"Describe the problem briefly", de:"Beschreiben Sie das Problem kurz", tr:"Sorunu kısaca anlatın"},
+  fDescPh:      {en:"When it started, what you tried, how it behaves...", de:"Wann es begann, was Sie versucht haben, wie es sich verhält...", tr:"Ne zaman başladı, ne yaptınız, nasıl davranıyor..."},
+  optional:     {en:"(optional)", de:"(optional)", tr:"(isteğe bağlı)"},
+  sendReport:   {en:"Send report", de:"Meldung senden", tr:"Bildirimi gönder"},
+  consent:      {en:"I agree that my data may be processed to handle this service request.",
+                 de:"Ich bin damit einverstanden, dass meine Daten zur Bearbeitung dieser Serviceanfrage verarbeitet werden.",
+                 tr:"Verilerimin bu servis talebinin işlenmesi amacıyla işlenmesini kabul ediyorum."},
+  mailOpen:     {en:"Your email app will open with the report ready to send to", de:"Ihre E-Mail-App öffnet sich mit der fertigen Meldung an", tr:"Mail uygulamanız, bildirimi göndermeye hazır şekilde şu adrese açılacak:"},
+  mailFail:     {en:"Email app didn't open? Copy the summary and send it to", de:"E-Mail-App hat sich nicht geöffnet? Kopieren Sie die Zusammenfassung und senden Sie sie an", tr:"Mail uygulaması açılmadı mı? Özeti kopyalayıp şu adrese gönderin:"},
+  openMail:     {en:"Open email to send", de:"E-Mail zum Senden öffnen", tr:"Göndermek için maili aç"},
+  connectNote:  {en:"In this version the report is prepared on your device. Once real delivery (email / WhatsApp / form) is connected, “Send” will reach service in one tap.",
+                 de:"In dieser Version wird die Meldung auf Ihrem Gerät erstellt. Sobald der echte Versand (E-Mail / WhatsApp / Formular) verbunden ist, erreicht „Senden” den Service mit einem Tippen.",
+                 tr:"Bu sürümde bildirim cihazınızda hazırlanır. Gerçek gönderim (e-posta / WhatsApp / form) bağlandığında, “Gönder” tek dokunuşla servise ulaşır."},
+
+  sentH:        {en:"Your report is ready", de:"Ihre Meldung ist bereit", tr:"Bildiriminiz hazır"},
+  sentP:        {en:"The summary below was created to send to service. Please keep your report number.",
+                 de:"Die Zusammenfassung unten wurde für den Versand an den Service erstellt. Bitte bewahren Sie Ihre Meldungsnummer auf.",
+                 tr:"Aşağıdaki özet servise iletilmek üzere oluşturuldu. Bildirim numaranızı saklayın."},
+  copySummary:  {en:"Copy summary", de:"Zusammenfassung kopieren", tr:"Özeti kopyala"},
+  copied:       {en:"Copied ✓", de:"Kopiert ✓", tr:"Kopyalandı ✓"},
+  newReport:    {en:"New report", de:"Neue Meldung", tr:"Yeni bildirim"},
+
+  // bildirim özeti etiketleri
+  rNo:{en:"REPORT NO",de:"MELDUNG NR",tr:"BİLDİRİM NO"}, rDate:{en:"DATE",de:"DATUM",tr:"TARİH"},
+  rDevice:{en:"DEVICE",de:"GERÄT",tr:"CİHAZ"}, rCode:{en:"FAULT CODE",de:"FEHLERCODE",tr:"HATA KODU"},
+  rSymptom:{en:"SYMPTOM",de:"SYMPTOM",tr:"BELİRTİ"}, rSub:{en:"SUB-CODE",de:"UNTERCODE",tr:"ALT KOD"},
+  rName:{en:"NAME",de:"NAME",tr:"AD SOYAD"}, rPhone:{en:"PHONE",de:"TELEFON",tr:"TELEFON"},
+  rEmail:{en:"EMAIL",de:"E-MAIL",tr:"E-POSTA"}, rCountry:{en:"COUNTRY",de:"LAND",tr:"ÜLKE"},
+  rCity:{en:"CITY",de:"STADT",tr:"ŞEHİR"}, rAddr:{en:"ADDRESS",de:"ADRESSE",tr:"ADRES"},
+  rSerial:{en:"SERIAL NO",de:"SERIENNR",tr:"SERİ NO"}, rNotes:{en:"NOTES",de:"NOTIZEN",tr:"AÇIKLAMA"}
 };
 
-// Ortak kod gövdesi üreticisi
-function F(code, name, sev, type, desc, opts={}){
-  return {code, name, severity:sev, type, desc,
-    safety: opts.safety || null,
-    checks: opts.checks || [],
-    serviceReason: opts.serviceReason || null};
+/* ---- güvenli kontrol blokları (çok dilli) ---- */
+const C = {
+  power:{n:{en:"Check the power supply",de:"Stromversorgung prüfen",tr:"Elektriği kontrol edin"},
+    s:{en:"Make sure the breaker hasn't tripped and the switch is on. If it tripped, reset once; if it trips again, don't touch it.",
+       de:"Prüfen Sie, ob der Sicherungsautomat ausgelöst hat und der Schalter ein ist. Bei erneutem Auslösen nicht anfassen.",
+       tr:"Sigortanın atmadığından ve şalterin açık olduğundan emin olun. Atmışsa bir kez kaldırın; tekrar atıyorsa dokunmayın."}},
+  valves:{n:{en:"Check the water valves",de:"Wasserventile prüfen",tr:"Su vanalarını kontrol edin"},
+    s:{en:"Make sure the supply and return valves are fully open. If the handle is in line with the pipe, the valve is open.",
+       de:"Vor- und Rücklaufventile müssen ganz geöffnet sein. Steht der Griff in Rohrrichtung, ist das Ventil offen.",
+       tr:"Cihaza giden ve dönen su vanalarının tam açık olduğunu kontrol edin. Kol boruyla aynı yöndeyse vana açıktır."}},
+  filter:{n:{en:"Check the water filter",de:"Wasserfilter prüfen",tr:"Su filtresini kontrol edin"},
+    s:{en:"A clogged strainer/filter reduces flow. Inspect it; if visibly dirty, have it cleaned.",
+       de:"Ein verstopfter Schmutzfänger/Filter verringert den Durchfluss. Sichtprüfung; bei Verschmutzung reinigen lassen.",
+       tr:"Tıkalı pislik tutucu / filtre su geçişini azaltır. Gözle bakın; kirliyse temizletin."}},
+  poolpump:{n:{en:"Check the pool filter pump",de:"Pool-Filterpumpe prüfen",tr:"Havuz filtre pompasını kontrol edin"},
+    s:{en:"The pool's filter pump pushes water through the unit. Make sure it's running and the pool valves are open.",
+       de:"Die Filterpumpe des Pools drückt das Wasser durch das Gerät. Prüfen, ob sie läuft und die Pool-Ventile offen sind.",
+       tr:"Suyu cihaza havuzun filtre pompası basar. Çalıştığından ve havuz vanalarının açık olduğundan emin olun."}},
+  airflow:{n:{en:"Clear the airflow",de:"Luftstrom freimachen",tr:"Hava akışını açın"},
+    s:{en:"Remove leaves, snow, objects or anything blocking the front of the outdoor unit. The fan must be clear.",
+       de:"Entfernen Sie Laub, Schnee oder Gegenstände vor dem Außengerät. Der Ventilator muss frei sein.",
+       tr:"Dış ünitenin önünü kapatan yaprak, kar, eşya veya engelleri kaldırın. Fanın önü açık olmalı."}},
+  coil:{n:{en:"Clean the front grille",de:"Frontgitter reinigen",tr:"Ön ızgarayı temizleyin"},
+    s:{en:"If dust, fluff or leaves built up on the front fins, clean gently with a soft brush/water (power off).",
+       de:"Bei Staub, Flusen oder Laub auf den Lamellen vorsichtig mit weicher Bürste/Wasser reinigen (Strom aus).",
+       tr:"Ön kanatçıklarda toz, tüy veya yaprak birikmişse yumuşak fırça/su ile temizleyin (elektrik kapalıyken)."}},
+  ambient:{n:{en:"Consider the air temperature",de:"Außentemperatur berücksichtigen",tr:"Hava sıcaklığını göz önüne alın"},
+    s:{en:"In very cold or very hot weather the unit may pause to protect itself. It usually resumes on its own once conditions normalise.",
+       de:"Bei sehr kaltem oder heißem Wetter pausiert das Gerät zum Schutz. Normalisiert es sich, läuft es meist von selbst weiter.",
+       tr:"Çok soğuk veya sıcak havalarda cihaz kendini korumak için duraklayabilir. Hava normale dönünce çoğu zaman kendiliğinden çalışır."}},
+  setting:{n:{en:"Check the settings",de:"Einstellungen prüfen",tr:"Ayarları kontrol edin"},
+    s:{en:"Confirm the correct mode (heating/cooling) and target temperature are selected on the control panel.",
+       de:"Prüfen Sie am Bedienfeld den richtigen Modus (Heizen/Kühlen) und die Zieltemperatur.",
+       tr:"Doğru çalışma modunun (ısıtma/soğutma) ve hedef sıcaklığın seçili olduğunu panelden doğrulayın."}},
+  restart:{n:{en:"Restart the unit",de:"Gerät neu starten",tr:"Cihazı yeniden başlatın"},
+    s:{en:"Turn the power off at the switch for 1 minute, then on again. A temporary warning may clear.",
+       de:"Schalten Sie den Strom am Schalter 1 Minute aus und wieder ein. Eine vorübergehende Warnung kann verschwinden.",
+       tr:"Elektriği şalterden 1 dakika kapatıp tekrar açın. Geçici bir uyarıysa silinebilir."}}
+};
+
+function F(code,name,type,desc,opts={}){
+  return {code,name,type,desc,safety:opts.safety||null,checks:opts.checks||[],serviceReason:opts.serviceReason||null};
+}
+// kısaltma: çok dilli sensör arızası gövdesi (servise yönlendirir)
+function sensor(code,nameObj){
+  return F(code,nameObj,"service",
+    {en:"A temperature sensor is reading incorrectly. The sensor needs to be checked or replaced.",
+     de:"Ein Temperaturfühler liefert falsche Werte. Der Fühler muss geprüft oder ersetzt werden.",
+     tr:"Bir sıcaklık sensörü hatalı okuyor. Sensörün kontrol/değişimi gerekir."},
+    {serviceReason:{en:"Sensor replacement is a service task.",de:"Fühlertausch ist eine Servicearbeit.",tr:"Sensör değişimi servis işidir."}});
 }
 
-// ---- VARM UP 2 (hava kaynaklı, dahili sirkülasyon pompalı) ----
+/* ===================== VARM UP 2 ===================== */
 const FAULTS_VARMUP = [
-  F("Er03","Su akış hatası","Cihaz koruma amaçlı durur","safe",
-    "Cihaz içinden geçen su debisini yeterli görmüyor ve kompresörü korumak için durdu. En sık nedeni kapalı bir vana veya tıkalı filtredir.",
+  F("Er03",{en:"Water flow fault",de:"Wasserdurchfluss-Fehler",tr:"Su akış hatası"},"safe",
+    {en:"The unit doesn't sense enough water flowing through it and stopped to protect the compressor. Most often caused by a closed valve or a clogged filter.",
+     de:"Das Gerät erkennt zu wenig Wasserdurchfluss und hat zum Schutz des Kompressors gestoppt. Meist durch ein geschlossenes Ventil oder einen verstopften Filter.",
+     tr:"Cihaz yeterli su debisini görmüyor ve kompresörü korumak için durdu. En sık nedeni kapalı vana veya tıkalı filtredir."},
     {checks:[C.valves,C.filter,C.power,C.restart],
-     safety:"Yapacağınız tek şey vana ve filtre kontrolü. Bunlar çözmezse su pompası/akış anahtarı kaynaklı olabilir; bu servis işidir."}),
-  F("Er04","Antifriz (donma) koruması","Genelde normal bir koruma","safe",
-    "Soğuk havada cihaz, suyun donmasını önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir; hava ısınınca kendiliğinden geçer.",
+     safety:{en:"You only check valves and filter. If that doesn't help, it may be the pump/flow switch — a service task.",
+       de:"Sie prüfen nur Ventile und Filter. Hilft das nicht, kann es an Pumpe/Strömungswächter liegen — eine Servicearbeit.",
+       tr:"Yapacağınız tek şey vana ve filtre kontrolü. Çözmezse pompa/akış anahtarı kaynaklı olabilir; bu servis işidir."}}),
+  F("Er04",{en:"Antifreeze (frost) protection",de:"Frostschutz",tr:"Antifriz (donma) koruması"},"safe",
+    {en:"In cold weather the unit runs the pump automatically to prevent freezing. Usually not a fault; it clears on its own as the weather warms.",
+     de:"Bei Kälte läuft die Pumpe automatisch, um Einfrieren zu verhindern. Meist kein Fehler; verschwindet bei wärmerem Wetter.",
+     tr:"Soğuk havada cihaz, donmayı önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir; hava ısınınca geçer."},
     {checks:[C.ambient,C.valves,C.restart],
-     safety:"Sürekli tekrar ediyorsa veya boruda gerçek donma varsa servise bildirin; donmuş boruya asla basınç uygulamayın."}),
-  F("Er05","Yüksek basınç hatası","Yüksek — kompresör koruması","mixed",
-    "Soğutucu yüksek basınç limitini aştı. En sık nedeni ısının atılamamasıdır: tıkalı ön ızgara, önü kapalı fan veya düşük su debisi. Önce bu basit kontrolleri yapabilirsiniz.",
+     safety:{en:"If it recurs constantly or there is real freezing, report to service; never apply pressure to a frozen pipe.",
+       de:"Bei ständiger Wiederholung oder echtem Einfrieren an den Service melden; niemals Druck auf eine eingefrorene Leitung geben.",
+       tr:"Sürekli tekrar ediyorsa veya gerçek donma varsa servise bildirin; donmuş boruya asla basınç uygulamayın."}}),
+  F("Er05",{en:"High pressure fault",de:"Hochdruck-Fehler",tr:"Yüksek basınç hatası"},"mixed",
+    {en:"Refrigerant high-pressure limit exceeded. Most often heat can't escape: clogged front grille, blocked fan, or low water flow. You can check these basics first.",
+     de:"Hochdruckgrenze des Kältemittels überschritten. Meist kann Wärme nicht entweichen: verstopftes Gitter, blockierter Ventilator oder geringer Durchfluss. Prüfen Sie zuerst diese Grundlagen.",
+     tr:"Soğutucu yüksek basınç limitini aştı. En sık ısı atılamıyor: tıkalı ızgara, önü kapalı fan veya düşük su debisi. Önce bunları kontrol edebilirsiniz."},
     {checks:[C.airflow,C.coil,C.valves,C.filter],
-     safety:"Soğutucu gaz devresine kesinlikle dokunmayın. Hava akışı ve su kontrolleri çözmezse basınç/gaz kaynaklıdır — servis işidir.",
-     serviceReason:"Gaz şarjı, basınç anahtarı veya soğutma devresi sorunu olabilir."}),
-  F("Er06","Düşük basınç hatası","Yüksek — gaz kaçağı olabilir","service",
-    "Soğutucu basıncı çok düştü. Çoğunlukla gaz kaçağı veya tıkalı bir iç parça anlamına gelir; bu yalnızca yetkili soğutma teknisyeninin müdahale edebileceği bir durumdur.",
-    {serviceReason:"Soğutucu gaz kaçağı kontrolü ve dolumu sertifikalı teknisyen gerektirir."}),
-  F("Er09","İletişim hatası","Ekran ↔ kart bağlantısı","service",
-    "Kontrol paneli ile ana elektronik kart arasındaki iletişim koptu. Genelde gevşek bir kablo veya kart sorunudur.",
-    {serviceReason:"Pano içi kablo/kart kontrolü gerektirir, elektrik çarpma riski vardır."}),
-  F("Er10","İnverter iletişim hatası","Elektronik kart","service","Frekans dönüştürme (inverter) modülü ile iletişim sorunu. Kart kaynaklıdır.",
-    {serviceReason:"Elektronik kart değişimi/kontrolü gerektirir."}),
-  F("Er12","Egzoz sıcaklığı çok yüksek","Kompresör koruması","service","Kompresör çıkış sıcaklığı güvenli sınırı aştı. Sensör veya soğutma devresi kaynaklı olabilir.",
-    {serviceReason:"Sensör ve soğutma devresi kontrolü gerektirir."}),
-  F("Er14","Su deposu sensörü arızası","Sıcaklık sensörü","service","Su deposu sıcaklık sensörü hatalı okuyor. Sensör kontrol/değişim gerektirir.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er15","Su girişi sensörü arızası","Sıcaklık sensörü","service","Su giriş sıcaklık sensörü hatalı. Sensör kontrol/değişim gerektirir.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er16","Evaporatör sensörü arızası","Sıcaklık sensörü","service","Evaporatör serpantini sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er18","Egzoz sıcaklığı hatası","Sıcaklık sensörü","service","Egzoz (kompresör çıkışı) sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er20","İnverter modülü koruması","Elektronik güç modülü","service",
-    "İnverter (frekans dönüştürme) modülü kendini korumaya aldı. Ekranda ayrıca bir alt numara (ör. 20.48) görebilirsiniz. Bu tamamen elektronik bir korumadır.",
-    {serviceReason:"Güç elektroniği modülü kontrolü gerektirir; alt kodu servise iletmeniz teşhisi hızlandırır."}),
-  F("Er21","Ortam sıcaklığı sensörü hatası","Sıcaklık sensörü","service","Dış ortam sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er23","Soğutmada aşırı soğuk koruma","Su debisi","safe",
-    "Soğutma modunda çıkış suyu fazla soğudu ve cihaz korumaya geçti. Su debisi düşük veya sistem sıkışmış olabilir.",
+     safety:{en:"Never touch the refrigerant circuit. If airflow/water checks don't help, it's pressure/gas related — a service task.",
+       de:"Berühren Sie niemals den Kältekreis. Helfen Luft-/Wasserprüfungen nicht, ist es druck-/gasbedingt — eine Servicearbeit.",
+       tr:"Soğutucu devresine dokunmayın. Hava/su kontrolleri çözmezse basınç/gaz kaynaklıdır — servis işidir."},
+     serviceReason:{en:"May be a gas charge, pressure switch or circuit issue.",de:"Kann Gasfüllung, Druckschalter oder Kreislauf betreffen.",tr:"Gaz şarjı, basınç anahtarı veya devre sorunu olabilir."}}),
+  F("Er06",{en:"Low pressure fault",de:"Niederdruck-Fehler",tr:"Düşük basınç hatası"},"service",
+    {en:"Refrigerant pressure dropped too low. Usually means a gas leak or a blocked internal part — only an authorised refrigeration technician may intervene.",
+     de:"Der Kältemitteldruck ist zu niedrig. Meist ein Gasleck oder ein verstopftes Bauteil — nur autorisierte Kältetechniker dürfen eingreifen.",
+     tr:"Soğutucu basıncı çok düştü. Çoğunlukla gaz kaçağı veya tıkalı iç parça anlamına gelir; yalnızca yetkili teknisyen müdahale eder."},
+    {serviceReason:{en:"Leak check and refrigerant refill require a certified technician.",de:"Lecksuche und Nachfüllen erfordern einen zertifizierten Techniker.",tr:"Kaçak kontrolü ve gaz dolumu sertifikalı teknisyen gerektirir."}}),
+  F("Er09",{en:"Communication fault",de:"Kommunikationsfehler",tr:"İletişim hatası"},"service",
+    {en:"Communication between the control panel and the main board was lost. Usually a loose cable or a board issue.",
+     de:"Die Kommunikation zwischen Bedienfeld und Hauptplatine ist unterbrochen. Meist ein loses Kabel oder ein Platinenfehler.",
+     tr:"Kontrol paneli ile ana kart arasındaki iletişim koptu. Genelde gevşek kablo veya kart sorunu."},
+    {serviceReason:{en:"Requires checking cables/board inside the panel; electric shock risk.",de:"Erfordert Prüfung von Kabeln/Platine im Schaltkasten; Stromschlaggefahr.",tr:"Pano içi kablo/kart kontrolü gerektirir, elektrik çarpma riski vardır."}}),
+  F("Er10",{en:"Inverter communication fault",de:"Inverter-Kommunikationsfehler",tr:"İnverter iletişim hatası"},"service",
+    {en:"Communication problem with the inverter (frequency conversion) module. Board related.",de:"Kommunikationsproblem mit dem Inverter-Modul. Platinenbedingt.",tr:"İnverter modülü ile iletişim sorunu. Kart kaynaklı."},
+    {serviceReason:{en:"Requires electronic board check/replacement.",de:"Erfordert Prüfung/Tausch der Elektronikplatine.",tr:"Elektronik kart kontrolü/değişimi gerektirir."}}),
+  F("Er12",{en:"Exhaust temperature too high",de:"Abgastemperatur zu hoch",tr:"Egzoz sıcaklığı çok yüksek"},"service",
+    {en:"Compressor discharge temperature exceeded the safe limit. May be sensor or refrigeration circuit related.",de:"Die Kompressor-Austrittstemperatur hat das sichere Limit überschritten. Kann Fühler- oder Kältekreis-bedingt sein.",tr:"Kompresör çıkış sıcaklığı güvenli sınırı aştı. Sensör veya soğutma devresi kaynaklı olabilir."},
+    {serviceReason:{en:"Requires sensor and refrigeration circuit check.",de:"Erfordert Prüfung von Fühler und Kältekreis.",tr:"Sensör ve soğutma devresi kontrolü gerektirir."}}),
+  sensor("Er14",{en:"Water tank sensor fault",de:"Wasserspeicher-Fühlerfehler",tr:"Su deposu sensörü arızası"}),
+  sensor("Er15",{en:"Water inlet sensor fault",de:"Wassereinlass-Fühlerfehler",tr:"Su girişi sensörü arızası"}),
+  sensor("Er16",{en:"Evaporator sensor fault",de:"Verdampfer-Fühlerfehler",tr:"Evaporatör sensörü arızası"}),
+  sensor("Er18",{en:"Exhaust temperature sensor fault",de:"Abgasfühler-Fehler",tr:"Egzoz sıcaklığı sensörü hatası"}),
+  F("Er20",{en:"Inverter module protection",de:"Inverter-Modul-Schutz",tr:"İnverter modülü koruması"},"service",
+    {en:"The inverter module has gone into protection. The screen may also show a sub-number (e.g. 20.48). This is a purely electronic protection.",de:"Das Inverter-Modul hat in den Schutz geschaltet. Das Display zeigt evtl. eine Unternummer (z. B. 20.48). Rein elektronischer Schutz.",tr:"İnverter modülü korumaya geçti. Ekranda ayrıca bir alt numara (örn. 20.48) görebilirsiniz. Tamamen elektronik bir korumadır."},
+    {serviceReason:{en:"Requires power-electronics check; share the sub-code with service.",de:"Erfordert Prüfung der Leistungselektronik; Untercode an Service mitteilen.",tr:"Güç elektroniği kontrolü gerektirir; alt kodu servise iletin."}}),
+  sensor("Er21",{en:"Ambient temperature sensor fault",de:"Außentemperatur-Fühlerfehler",tr:"Ortam sıcaklığı sensörü hatası"}),
+  F("Er23",{en:"Cooling over-cool protection",de:"Kühl-Unterkühlungsschutz",tr:"Soğutmada aşırı soğuk koruma"},"safe",
+    {en:"In cooling mode the outlet water got too cold and the unit protected itself. Water flow may be low or the system blocked.",de:"Im Kühlbetrieb wurde das Auslaufwasser zu kalt und das Gerät hat sich geschützt. Geringer Durchfluss oder blockiertes System.",tr:"Soğutma modunda çıkış suyu fazla soğudu ve cihaz korumaya geçti. Su debisi düşük veya sistem sıkışmış olabilir."},
     {checks:[C.valves,C.filter,C.setting],
-     safety:"Vana ve filtre kontrolü çözmezse sensör/debi kaynaklı olabilir; servise bildirin."}),
-  F("Er26","Soğutucu sıcaklık hatası","Sıcaklık sensörü","service","Soğutucu sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er27","Çıkış suyu sensörü arızası","Sıcaklık sensörü","service","Çıkış suyu sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er29","Dönüş gazı sensörü hatası","Sıcaklık sensörü","service","Dönüş gazı sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er32","Çıkış suyu çok sıcak koruması","Su debisi","safe",
-    "Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını, vana ve filtrenin açık olduğunu kontrol edin.",
+     safety:{en:"If valve/filter checks don't help, it may be sensor/flow related; report to service.",de:"Helfen Ventil-/Filterprüfungen nicht, kann es Fühler/Durchfluss sein; an Service melden.",tr:"Vana/filtre kontrolü çözmezse sensör/debi kaynaklı olabilir; servise bildirin."}}),
+  sensor("Er26",{en:"Refrigerant temperature fault",de:"Kältemittel-Temperaturfehler",tr:"Soğutucu sıcaklık hatası"}),
+  sensor("Er27",{en:"Outlet water sensor fault",de:"Auslaufwasser-Fühlerfehler",tr:"Çıkış suyu sensörü arızası"}),
+  sensor("Er29",{en:"Return gas sensor fault",de:"Rückgasfühler-Fehler",tr:"Dönüş gazı sensörü hatası"}),
+  F("Er32",{en:"Outlet water too hot protection",de:"Auslaufwasser zu heiß – Schutz",tr:"Çıkış suyu çok sıcak koruması"},"safe",
+    {en:"In heating the outlet water got too hot. Check the water system isn't blocked and valves/filter are open.",de:"Beim Heizen wurde das Auslaufwasser zu heiß. Prüfen, dass das Wassersystem nicht blockiert ist und Ventile/Filter offen sind.",tr:"Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını, vana ve filtrenin açık olduğunu kontrol edin."},
     {checks:[C.valves,C.filter,C.setting],
-     safety:"Basit su kontrolleri çözmezse servise bildirin."}),
-  F("Er33","Dış bobin sıcaklığı çok yüksek","Ortam","safe",
-    "Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklık aralığında tutun ve hava akışını açın.",
+     safety:{en:"If basic water checks don't help, report to service.",de:"Helfen einfache Wasserprüfungen nicht, an Service melden.",tr:"Basit su kontrolleri çözmezse servise bildirin."}}),
+  F("Er33",{en:"Outdoor coil temperature too high",de:"Außenregister-Temperatur zu hoch",tr:"Dış bobin sıcaklığı çok yüksek"},"safe",
+    {en:"The outdoor coil overheated. Keep the unit within its normal operating temperature range and clear the airflow.",de:"Das Außenregister ist überhitzt. Halten Sie das Gerät im normalen Temperaturbereich und machen Sie den Luftstrom frei.",tr:"Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklığında tutun ve hava akışını açın."},
     {checks:[C.airflow,C.coil,C.ambient],
-     safety:"Hava akışı düzeltmesi çözmezse servise bildirin."}),
-  F("Er34","İnverter modülü sıcaklığı yüksek","Elektronik","service","Güç modülü aşırı ısındı. Fan/hava akışı veya modül kaynaklı olabilir.",
-    {serviceReason:"Güç modülü ve soğutma kontrolü gerektirir."}),
-  F("Er42","Soğutma serpantini sensörü arızası","Sıcaklık sensörü","service","Soğutma serpantini sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er62","Ekonomizör giriş sıcaklığı hatası","Sıcaklık sensörü","service","Ekonomizör giriş sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er63","Ekonomizör çıkış sıcaklığı arızası","Sıcaklık sensörü","service","Ekonomizör çıkış sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er64","DC fan 1 hatası","Fan motoru","service","1. fan motoru çalışmıyor. Fan veya kart kaynaklı olabilir.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
-  F("Er66","DC fan 2 hatası","Fan motoru","service","2. fan motoru çalışmıyor.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
-  F("Er67","Düşük basınç switch hatası","Basınç anahtarı","service","Düşük basınç anahtarı hatası. Soğutma devresi kaynaklı.",{serviceReason:"Basınç/gaz devresi kontrolü gerektirir."}),
-  F("Er68","Yüksek basınç switch hatası","Basınç anahtarı","service","Yüksek basınç anahtarı hatası.",{serviceReason:"Basınç/gaz devresi kontrolü gerektirir."}),
-  F("Er69","Çok düşük basınç koruması","Gaz kaçağı olabilir","service","Soğutucu basıncı kritik seviyede düşük. Gaz kaçağı olabilir.",{serviceReason:"Soğutucu gaz kontrolü sertifikalı teknisyen gerektirir."}),
-  F("Er70","Çok yüksek basınç koruması","Kompresör koruması","mixed",
-    "Soğutucu basıncı kritik seviyede yüksek. Önce hava akışı ve su debisini kontrol edebilirsiniz.",
+     safety:{en:"If clearing the airflow doesn't help, report to service.",de:"Hilft das Freimachen des Luftstroms nicht, an Service melden.",tr:"Hava akışı düzeltmesi çözmezse servise bildirin."}}),
+  F("Er34",{en:"Inverter module temperature high",de:"Inverter-Modul-Temperatur hoch",tr:"İnverter modülü sıcaklığı yüksek"},"service",
+    {en:"The power module overheated. May be fan/airflow or module related.",de:"Das Leistungsmodul ist überhitzt. Kann Ventilator/Luftstrom oder Modul betreffen.",tr:"Güç modülü aşırı ısındı. Fan/hava akışı veya modül kaynaklı olabilir."},
+    {serviceReason:{en:"Requires power module and cooling check.",de:"Erfordert Prüfung von Leistungsmodul und Kühlung.",tr:"Güç modülü ve soğutma kontrolü gerektirir."}}),
+  sensor("Er42",{en:"Cooling coil sensor fault",de:"Kühlregister-Fühlerfehler",tr:"Soğutma serpantini sensörü arızası"}),
+  sensor("Er62",{en:"Economizer inlet sensor fault",de:"Economizer-Einlass-Fühlerfehler",tr:"Ekonomizör giriş sensörü hatası"}),
+  sensor("Er63",{en:"Economizer outlet sensor fault",de:"Economizer-Auslass-Fühlerfehler",tr:"Ekonomizör çıkış sensörü arızası"}),
+  F("Er64",{en:"DC fan 1 fault",de:"DC-Lüfter 1 Fehler",tr:"DC fan 1 hatası"},"service",
+    {en:"Fan motor 1 isn't running. May be fan or board related.",de:"Lüftermotor 1 läuft nicht. Kann Lüfter oder Platine betreffen.",tr:"1. fan motoru çalışmıyor. Fan veya kart kaynaklı olabilir."},
+    {serviceReason:{en:"Requires fan motor check.",de:"Erfordert Prüfung des Lüftermotors.",tr:"Fan motoru kontrolü gerektirir."}}),
+  F("Er66",{en:"DC fan 2 fault",de:"DC-Lüfter 2 Fehler",tr:"DC fan 2 hatası"},"service",
+    {en:"Fan motor 2 isn't running.",de:"Lüftermotor 2 läuft nicht.",tr:"2. fan motoru çalışmıyor."},
+    {serviceReason:{en:"Requires fan motor check.",de:"Erfordert Prüfung des Lüftermotors.",tr:"Fan motoru kontrolü gerektirir."}}),
+  F("Er67",{en:"Low pressure switch fault",de:"Niederdruckschalter-Fehler",tr:"Düşük basınç switch hatası"},"service",
+    {en:"Low pressure switch fault. Refrigeration circuit related.",de:"Niederdruckschalter-Fehler. Kältekreis betreffend.",tr:"Düşük basınç anahtarı hatası. Soğutma devresi kaynaklı."},
+    {serviceReason:{en:"Requires pressure/gas circuit check.",de:"Erfordert Prüfung des Druck-/Gaskreises.",tr:"Basınç/gaz devresi kontrolü gerektirir."}}),
+  F("Er68",{en:"High pressure switch fault",de:"Hochdruckschalter-Fehler",tr:"Yüksek basınç switch hatası"},"service",
+    {en:"High pressure switch fault.",de:"Hochdruckschalter-Fehler.",tr:"Yüksek basınç anahtarı hatası."},
+    {serviceReason:{en:"Requires pressure/gas circuit check.",de:"Erfordert Prüfung des Druck-/Gaskreises.",tr:"Basınç/gaz devresi kontrolü gerektirir."}}),
+  F("Er69",{en:"Very low pressure protection",de:"Sehr-Niederdruck-Schutz",tr:"Çok düşük basınç koruması"},"service",
+    {en:"Refrigerant pressure critically low. May be a gas leak.",de:"Kältemitteldruck kritisch niedrig. Möglicherweise ein Gasleck.",tr:"Soğutucu basıncı kritik seviyede düşük. Gaz kaçağı olabilir."},
+    {serviceReason:{en:"Refrigerant check requires a certified technician.",de:"Kältemittelprüfung erfordert einen zertifizierten Techniker.",tr:"Soğutucu kontrolü sertifikalı teknisyen gerektirir."}}),
+  F("Er70",{en:"Very high pressure protection",de:"Sehr-Hochdruck-Schutz",tr:"Çok yüksek basınç koruması"},"mixed",
+    {en:"Refrigerant pressure critically high. You can check airflow and water flow first.",de:"Kältemitteldruck kritisch hoch. Prüfen Sie zuerst Luftstrom und Wasserdurchfluss.",tr:"Soğutucu basıncı kritik seviyede yüksek. Önce hava akışı ve su debisini kontrol edebilirsiniz."},
     {checks:[C.airflow,C.coil,C.valves,C.filter],
-     safety:"Soğutucu gaz devresine dokunmayın.",serviceReason:"Çözülmezse gaz/basınç kaynaklıdır."})
+     safety:{en:"Don't touch the refrigerant circuit.",de:"Berühren Sie den Kältekreis nicht.",tr:"Soğutucu devresine dokunmayın."},
+     serviceReason:{en:"If unresolved, it's gas/pressure related.",de:"Bleibt es bestehen, ist es gas-/druckbedingt.",tr:"Çözülmezse gaz/basınç kaynaklıdır."}})
 ];
 
-// ---- SILENT POOL (havuz ısı pompası — suyu havuz filtre pompası basar, by-pass'lı) ----
+/* ===================== SILENT POOL ===================== */
 const FAULTS_SILENT = [
-  F("Er03","Su akış hatası","Cihaz koruma amaçlı durur","safe",
-    "Bu bir havuz ısı pompasıdır; suyu havuzun filtre pompası basar. Cihaz yeterli su geçişi görmediği için durdu. En sık nedeni durmuş filtre pompası veya kapalı havuz vanasıdır.",
+  F("Er03",{en:"Water flow fault",de:"Wasserdurchfluss-Fehler",tr:"Su akış hatası"},"safe",
+    {en:"This is a pool heat pump; the pool's filter pump pushes the water. The unit stopped because it didn't sense enough flow. Most often a stopped filter pump or a closed pool valve.",de:"Dies ist eine Pool-Wärmepumpe; die Filterpumpe des Pools fördert das Wasser. Das Gerät stoppte mangels Durchfluss. Meist eine stehende Filterpumpe oder ein geschlossenes Pool-Ventil.",tr:"Bu bir havuz ısı pompasıdır; suyu havuzun filtre pompası basar. Cihaz yeterli akış görmediği için durdu. En sık nedeni durmuş filtre pompası veya kapalı havuz vanasıdır."},
     {checks:[C.poolpump,C.valves,C.filter],
-     safety:"Filtre pompası çalışıyor ve vanalar açıksa, sorun by-pass ayarı veya akış anahtarı kaynaklı olabilir; bu ayar servis işidir."}),
-  F("Er04","Kış donma koruması","Genelde normal bir koruma","safe",
-    "Soğuk havada cihaz, suyun donmasını önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir.",
+     safety:{en:"If the filter pump runs and valves are open, it may be the bypass setting or flow switch — a service task.",de:"Laufen Pumpe und sind Ventile offen, kann es die Bypass-Einstellung oder der Strömungswächter sein — eine Servicearbeit.",tr:"Filtre pompası çalışıyor ve vanalar açıksa, by-pass ayarı veya akış anahtarı kaynaklı olabilir; bu ayar servis işidir."}}),
+  F("Er04",{en:"Winter frost protection",de:"Winter-Frostschutz",tr:"Kış donma koruması"},"safe",
+    {en:"In cold weather the unit runs the pump automatically to prevent freezing. Usually not a fault.",de:"Bei Kälte läuft die Pumpe automatisch, um Einfrieren zu verhindern. Meist kein Fehler.",tr:"Soğuk havada cihaz, donmayı önlemek için pompayı otomatik çalıştırır. Çoğu zaman arıza değildir."},
     {checks:[C.ambient,C.poolpump,C.restart],
-     safety:"Sürekli tekrar ediyorsa servise bildirin."}),
-  F("Er05","Yüksek basınç hatası","Yüksek — kompresör koruması","mixed",
-    "Soğutucu yüksek basınç limitini aştı. En sık neden ısının atılamaması veya düşük su debisidir. Önce hava akışı ve havuz suyu dolaşımını kontrol edebilirsiniz.",
+     safety:{en:"If it recurs constantly, report to service.",de:"Bei ständiger Wiederholung an Service melden.",tr:"Sürekli tekrar ediyorsa servise bildirin."}}),
+  F("Er05",{en:"High pressure fault",de:"Hochdruck-Fehler",tr:"Yüksek basınç hatası"},"mixed",
+    {en:"Refrigerant high-pressure limit exceeded. Most often heat can't escape or water flow is low. You can check airflow and pool circulation first.",de:"Hochdruckgrenze überschritten. Meist kann Wärme nicht entweichen oder der Durchfluss ist gering. Prüfen Sie zuerst Luftstrom und Pool-Zirkulation.",tr:"Soğutucu yüksek basınç limitini aştı. En sık ısı atılamıyor veya su debisi düşük. Önce hava akışı ve havuz dolaşımını kontrol edebilirsiniz."},
     {checks:[C.airflow,C.coil,C.poolpump,C.filter],
-     safety:"Soğutucu gaz devresine dokunmayın.",serviceReason:"Çözülmezse su eşanjörü temizliği veya gaz kontrolü gerekir."}),
-  F("Er06","Düşük basınç hatası","Yüksek — gaz kaçağı olabilir","service",
-    "Soğutucu basıncı çok düştü; genelde gaz kaçağı anlamına gelir. Yalnızca yetkili teknisyen müdahale eder.",
-    {serviceReason:"Gaz kaçağı kontrolü ve dolumu sertifikalı teknisyen gerektirir."}),
-  F("Er09","İletişim hatası","Ekran ↔ kart bağlantısı","service","Kontrol paneli ile ana kart arasındaki iletişim koptu. Gevşek kablo veya kart sorunu.",
-    {serviceReason:"Pano içi kablo/kart kontrolü gerektirir."}),
-  F("Er10","İnverter iletişim hatası","Elektronik kart","service","İnverter modülü ile iletişim sorunu. Kart kaynaklıdır.",{serviceReason:"Elektronik kart kontrolü gerektirir."}),
-  F("Er12","Egzoz sıcaklığı çok yüksek","Kompresör koruması","service","Kompresör çıkış sıcaklığı güvenli sınırı aştı.",{serviceReason:"Sensör ve soğutma devresi kontrolü gerektirir."}),
-  F("Er15","Su girişi sensörü arızası","Sıcaklık sensörü","service","Su giriş sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er16","Harici bobin sensörü arızası","Sıcaklık sensörü","service","Dış serpantin sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er18","Egzoz sıcaklığı arızası","Sıcaklık sensörü","service","Egzoz sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er19","DC fan motoru arızası","Fan motoru","service","Fan motoru çalışmıyor. Fan veya kart kaynaklı.",{serviceReason:"Fan motoru kontrolü gerektirir."}),
-  F("Er20","İnverter modülü koruması","Elektronik güç modülü","service",
-    "İnverter modülü kendini korumaya aldı. Ekranda ayrıca bir alt numara (ör. 20.48) görebilirsiniz.",
-    {serviceReason:"Güç elektroniği kontrolü gerektirir; alt kodu servise iletin."}),
-  F("Er21","Ortam sıcaklığı arızası","Sıcaklık sensörü","service","Dış ortam sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er23","Soğutmada aşırı soğuk koruma","Su debisi","safe",
-    "Soğutma çıkış suyu fazla soğudu. Su sisteminin sıkışmadığını kontrol edin.",
-    {checks:[C.poolpump,C.valves,C.filter],safety:"Çözmezse servise bildirin."}),
-  F("Er27","Su çıkış sıcaklığı arızası","Sıcaklık sensörü","service","Çıkış suyu sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er28","Toplam akım aşırı koruması","Voltaj","service","Toplam akım fazla. Genelde besleme voltajı kaynaklı.",
-    {serviceReason:"Elektrik beslemesi ve akım kontrolü gerektirir."}),
-  F("Er29","Dönüş gazı sıcaklığı arızası","Sıcaklık sensörü","service","Dönüş gazı sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."}),
-  F("Er32","Çıkış suyu çok sıcak koruması","Su debisi","safe",
-    "Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını kontrol edin.",
-    {checks:[C.poolpump,C.valves,C.filter],safety:"Çözmezse servise bildirin."}),
-  F("Er33","Dış bobin sıcaklığı çok yüksek","Ortam","safe",
-    "Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklığında tutun, hava akışını açın.",
-    {checks:[C.airflow,C.coil,C.ambient],safety:"Çözmezse servise bildirin."}),
-  F("Er35","Kompresör akım koruması","Voltaj / kompresör","service",
-    "Kompresör akımı fazla. Genelde düşük besleme voltajı, aşırı yük veya termik röle kaynaklıdır.",
-    {serviceReason:"Voltaj, yük ve termik röle ölçümü gerektirir."}),
-  F("Er42","Dahili bobin sıcaklığı arızası","Sıcaklık sensörü","service","İç serpantin sıcaklık sensörü hatalı.",{serviceReason:"Sensör değişimi servis işidir."})
+     safety:{en:"Don't touch the refrigerant circuit.",de:"Berühren Sie den Kältekreis nicht.",tr:"Soğutucu devresine dokunmayın."},
+     serviceReason:{en:"If unresolved, the water exchanger may need cleaning or gas checking.",de:"Bleibt es bestehen, muss evtl. der Wärmetauscher gereinigt oder das Gas geprüft werden.",tr:"Çözülmezse su eşanjörü temizliği veya gaz kontrolü gerekir."}}),
+  F("Er06",{en:"Low pressure fault",de:"Niederdruck-Fehler",tr:"Düşük basınç hatası"},"service",
+    {en:"Refrigerant pressure dropped too low; usually a gas leak. Only an authorised technician intervenes.",de:"Der Kältemitteldruck ist zu niedrig; meist ein Gasleck. Nur autorisierte Techniker greifen ein.",tr:"Soğutucu basıncı çok düştü; genelde gaz kaçağı. Yalnızca yetkili teknisyen müdahale eder."},
+    {serviceReason:{en:"Leak check and refill require a certified technician.",de:"Lecksuche und Nachfüllen erfordern einen zertifizierten Techniker.",tr:"Kaçak kontrolü ve dolum sertifikalı teknisyen gerektirir."}}),
+  F("Er09",{en:"Communication fault",de:"Kommunikationsfehler",tr:"İletişim hatası"},"service",
+    {en:"Communication between control panel and main board was lost. Loose cable or board issue.",de:"Kommunikation zwischen Bedienfeld und Hauptplatine unterbrochen. Loses Kabel oder Platinenfehler.",tr:"Kontrol paneli ile ana kart arasındaki iletişim koptu. Gevşek kablo veya kart sorunu."},
+    {serviceReason:{en:"Requires cable/board check inside the panel.",de:"Erfordert Kabel-/Platinenprüfung im Schaltkasten.",tr:"Pano içi kablo/kart kontrolü gerektirir."}}),
+  F("Er10",{en:"Inverter communication fault",de:"Inverter-Kommunikationsfehler",tr:"İnverter iletişim hatası"},"service",
+    {en:"Communication problem with the inverter module. Board related.",de:"Kommunikationsproblem mit dem Inverter-Modul. Platinenbedingt.",tr:"İnverter modülü ile iletişim sorunu. Kart kaynaklı."},
+    {serviceReason:{en:"Requires electronic board check.",de:"Erfordert Prüfung der Elektronikplatine.",tr:"Elektronik kart kontrolü gerektirir."}}),
+  F("Er12",{en:"Exhaust temperature too high",de:"Abgastemperatur zu hoch",tr:"Egzoz sıcaklığı çok yüksek"},"service",
+    {en:"Compressor discharge temperature exceeded the safe limit.",de:"Die Kompressor-Austrittstemperatur hat das sichere Limit überschritten.",tr:"Kompresör çıkış sıcaklığı güvenli sınırı aştı."},
+    {serviceReason:{en:"Requires sensor and refrigeration circuit check.",de:"Erfordert Prüfung von Fühler und Kältekreis.",tr:"Sensör ve soğutma devresi kontrolü gerektirir."}}),
+  sensor("Er15",{en:"Water inlet sensor fault",de:"Wassereinlass-Fühlerfehler",tr:"Su girişi sensörü arızası"}),
+  sensor("Er16",{en:"External coil sensor fault",de:"Außenregister-Fühlerfehler",tr:"Harici bobin sensörü arızası"}),
+  sensor("Er18",{en:"Exhaust temperature sensor fault",de:"Abgasfühler-Fehler",tr:"Egzoz sıcaklığı sensörü arızası"}),
+  F("Er19",{en:"DC fan motor fault",de:"DC-Lüftermotor-Fehler",tr:"DC fan motoru arızası"},"service",
+    {en:"The fan motor isn't running. May be fan or board related.",de:"Der Lüftermotor läuft nicht. Kann Lüfter oder Platine betreffen.",tr:"Fan motoru çalışmıyor. Fan veya kart kaynaklı."},
+    {serviceReason:{en:"Requires fan motor check.",de:"Erfordert Prüfung des Lüftermotors.",tr:"Fan motoru kontrolü gerektirir."}}),
+  F("Er20",{en:"Inverter module protection",de:"Inverter-Modul-Schutz",tr:"İnverter modülü koruması"},"service",
+    {en:"The inverter module has gone into protection. The screen may also show a sub-number (e.g. 20.48).",de:"Das Inverter-Modul hat in den Schutz geschaltet. Das Display zeigt evtl. eine Unternummer (z. B. 20.48).",tr:"İnverter modülü korumaya geçti. Ekranda ayrıca bir alt numara (örn. 20.48) görebilirsiniz."},
+    {serviceReason:{en:"Requires power-electronics check; share the sub-code with service.",de:"Erfordert Prüfung der Leistungselektronik; Untercode mitteilen.",tr:"Güç elektroniği kontrolü gerektirir; alt kodu servise iletin."}}),
+  sensor("Er21",{en:"Ambient temperature sensor fault",de:"Außentemperatur-Fühlerfehler",tr:"Ortam sıcaklığı arızası"}),
+  F("Er23",{en:"Cooling over-cool protection",de:"Kühl-Unterkühlungsschutz",tr:"Soğutmada aşırı soğuk koruma"},"safe",
+    {en:"Cooling outlet water got too cold. Check the water system isn't blocked.",de:"Das Kühl-Auslaufwasser wurde zu kalt. Prüfen, dass das Wassersystem nicht blockiert ist.",tr:"Soğutma çıkış suyu fazla soğudu. Su sisteminin sıkışmadığını kontrol edin."},
+    {checks:[C.poolpump,C.valves,C.filter],
+     safety:{en:"If it doesn't help, report to service.",de:"Hilft es nicht, an Service melden.",tr:"Çözmezse servise bildirin."}}),
+  sensor("Er27",{en:"Outlet water sensor fault",de:"Auslaufwasser-Fühlerfehler",tr:"Su çıkış sıcaklığı arızası"}),
+  F("Er28",{en:"Total overcurrent protection",de:"Gesamt-Überstromschutz",tr:"Toplam akım aşırı koruması"},"service",
+    {en:"Total current is too high. Usually supply-voltage related.",de:"Der Gesamtstrom ist zu hoch. Meist versorgungsspannungsbedingt.",tr:"Toplam akım fazla. Genelde besleme voltajı kaynaklı."},
+    {serviceReason:{en:"Requires power supply and current check.",de:"Erfordert Prüfung von Stromversorgung und Strom.",tr:"Elektrik beslemesi ve akım kontrolü gerektirir."}}),
+  sensor("Er29",{en:"Return gas sensor fault",de:"Rückgasfühler-Fehler",tr:"Dönüş gazı sıcaklığı arızası"}),
+  F("Er32",{en:"Outlet water too hot protection",de:"Auslaufwasser zu heiß – Schutz",tr:"Çıkış suyu çok sıcak koruması"},"safe",
+    {en:"In heating the outlet water got too hot. Check the water system isn't blocked.",de:"Beim Heizen wurde das Auslaufwasser zu heiß. Prüfen, dass das Wassersystem nicht blockiert ist.",tr:"Isıtmada çıkış suyu fazla ısındı. Su sisteminin sıkışmadığını kontrol edin."},
+    {checks:[C.poolpump,C.valves,C.filter],
+     safety:{en:"If it doesn't help, report to service.",de:"Hilft es nicht, an Service melden.",tr:"Çözmezse servise bildirin."}}),
+  F("Er33",{en:"Outdoor coil temperature too high",de:"Außenregister-Temperatur zu hoch",tr:"Dış bobin sıcaklığı çok yüksek"},"safe",
+    {en:"The outdoor coil overheated. Keep the unit within normal operating temperature and clear the airflow.",de:"Das Außenregister ist überhitzt. Halten Sie das Gerät im normalen Temperaturbereich und machen Sie den Luftstrom frei.",tr:"Dış serpantin aşırı ısındı. Cihazı normal çalışma sıcaklığında tutun, hava akışını açın."},
+    {checks:[C.airflow,C.coil,C.ambient],
+     safety:{en:"If it doesn't help, report to service.",de:"Hilft es nicht, an Service melden.",tr:"Çözmezse servise bildirin."}}),
+  F("Er35",{en:"Compressor current protection",de:"Kompressor-Stromschutz",tr:"Kompresör akım koruması"},"service",
+    {en:"Compressor current is too high. Usually low supply voltage, overload or thermal relay related.",de:"Der Kompressorstrom ist zu hoch. Meist niedrige Versorgungsspannung, Überlast oder Thermorelais.",tr:"Kompresör akımı fazla. Genelde düşük besleme voltajı, aşırı yük veya termik röle kaynaklı."},
+    {serviceReason:{en:"Requires voltage, load and thermal relay measurement.",de:"Erfordert Messung von Spannung, Last und Thermorelais.",tr:"Voltaj, yük ve termik röle ölçümü gerektirir."}}),
+  sensor("Er42",{en:"Internal coil sensor fault",de:"Innenregister-Fühlerfehler",tr:"Dahili bobin sıcaklığı arızası"})
 ];
 
-// ---- BELİRTİ → olası kod eşlemesi (son kullanıcı dili) ----
+/* ---- BELİRTİLER (çok dilli) ---- */
 const SYMPTOMS = [
-  {em:"🔌", t:"Cihaz hiç çalışmıyor / ekran kapalı", codes:["Er09"], guideService:true,
-   note:"Önce elektriği kontrol edin: sigorta atmış veya şalter kapalı olabilir. Ekran tümden kapalıysa elektrik beslemesi veya kart kaynaklı olabilir."},
-  {em:"🌡️", t:"Su ısınmıyor / yeterince ısınmıyor", codes:["Er03","Er05"], guideService:false,
-   note:"Çoğu zaman su debisi veya hava akışı kaynaklıdır — birkaç basit kontrol çözebilir."},
-  {em:"❄️", t:"Soğutma yapmıyor", codes:["Er05","Er23"], guideService:false,
-   note:"Hava akışı ve ayar kontrolüyle başlayın."},
-  {em:"🚿", t:"Su akışı / debi uyarısı veriyor", codes:["Er03"], guideService:false,
-   note:"Vana ve filtre kontrolü çoğu zaman çözer."},
-  {em:"🧊", t:"Üzerinde aşırı buz / donma var", codes:["Er04"], guideService:false,
-   note:"Soğuk havada bir miktar buz normaldir; donma koruması devreye girer."},
-  {em:"💧", t:"Su sızıntısı / damlama görüyorum", codes:[], guideService:true, leak:true,
-   note:"Hafif yoğuşma damlaması normaldir. Sürekli ve belirgin sızıntı varsa servise bildirin."},
-  {em:"🔊", t:"Anormal ses / titreşim", codes:[], guideService:true, noise:true,
-   note:"Fan önünde gevşek bir cisim olup olmadığını kontrol edin; ses sürüyorsa servise bildirin."},
-  {em:"⚡", t:"Sigorta atıyor / elektrik sorunu", codes:["Er28","Er35"], guideService:true,
-   note:"Sigorta tekrar tekrar atıyorsa cihaza dokunmayın, doğrudan servise bildirin."},
-  {em:"💨", t:"Fan dönmüyor / yavaş dönüyor", codes:["Er19","Er64"], guideService:true,
-   note:"Fan önündeki engelleri kaldırın; dönmüyorsa fan motoru kaynaklı olabilir."},
-  {em:"❓", t:"Ekranda bir hata kodu var", codes:[], guideService:false, gotoCode:true,
-   note:"Hata kodunu girerek adım adım çözüme geçebilirsiniz."}
+  {em:"🔌",t:{en:"Unit doesn't run / screen is off",de:"Gerät läuft nicht / Display aus",tr:"Cihaz çalışmıyor / ekran kapalı"},codes:["Er09"],
+   note:{en:"First check the power: a breaker may have tripped or the switch is off. A fully dark screen may be power- or board-related.",de:"Zuerst den Strom prüfen: evtl. hat eine Sicherung ausgelöst oder der Schalter ist aus. Ein dunkles Display kann strom- oder platinenbedingt sein.",tr:"Önce elektriği kontrol edin: sigorta atmış veya şalter kapalı olabilir. Ekran tümden kapalıysa elektrik veya kart kaynaklı olabilir."}},
+  {em:"🌡️",t:{en:"Water isn't heating / not enough",de:"Wasser wird nicht (genug) warm",tr:"Su ısınmıyor / yeterince ısınmıyor"},codes:["Er03","Er05"],
+   note:{en:"Often water flow or airflow related — a few simple checks may fix it.",de:"Oft durchfluss- oder luftstrombedingt — ein paar einfache Prüfungen helfen oft.",tr:"Çoğu zaman su debisi veya hava akışı kaynaklı — birkaç basit kontrol çözebilir."}},
+  {em:"❄️",t:{en:"Not cooling",de:"Kühlt nicht",tr:"Soğutma yapmıyor"},codes:["Er05","Er23"],
+   note:{en:"Start with airflow and settings checks.",de:"Beginnen Sie mit Luftstrom- und Einstellungsprüfung.",tr:"Hava akışı ve ayar kontrolüyle başlayın."}},
+  {em:"🚿",t:{en:"Shows a water-flow warning",de:"Zeigt eine Durchfluss-Warnung",tr:"Su akışı / debi uyarısı veriyor"},codes:["Er03"],
+   note:{en:"Valve and filter checks usually fix it.",de:"Ventil- und Filterprüfung lösen es meist.",tr:"Vana ve filtre kontrolü çoğu zaman çözer."}},
+  {em:"🧊",t:{en:"Excessive ice / frost on it",de:"Übermäßiges Eis / Frost",tr:"Üzerinde aşırı buz / donma var"},codes:["Er04"],
+   note:{en:"Some ice in cold weather is normal; frost protection kicks in.",de:"Etwas Eis bei Kälte ist normal; der Frostschutz greift.",tr:"Soğuk havada bir miktar buz normaldir; donma koruması devreye girer."}},
+  {em:"💧",t:{en:"I see water leaking / dripping",de:"Wasser tritt aus / tropft",tr:"Su sızıntısı / damlama görüyorum"},codes:[],
+   note:{en:"Light condensation dripping is normal. Constant, obvious leaking should be reported to service.",de:"Leichtes Kondenstropfen ist normal. Ständiges, deutliches Auslaufen an Service melden.",tr:"Hafif yoğuşma damlaması normaldir. Sürekli ve belirgin sızıntı varsa servise bildirin."}},
+  {em:"🔊",t:{en:"Abnormal noise / vibration",de:"Ungewöhnliches Geräusch / Vibration",tr:"Anormal ses / titreşim"},codes:[],
+   note:{en:"Check for a loose object in front of the fan; if the noise persists, report to service.",de:"Prüfen Sie auf lose Gegenstände vor dem Ventilator; bei anhaltendem Geräusch an Service melden.",tr:"Fan önünde gevşek bir cisim olup olmadığını kontrol edin; ses sürüyorsa servise bildirin."}},
+  {em:"⚡",t:{en:"Breaker trips / electrical issue",de:"Sicherung löst aus / Stromproblem",tr:"Sigorta atıyor / elektrik sorunu"},codes:["Er28","Er35"],
+   note:{en:"If the breaker keeps tripping, don't touch the unit; report to service directly.",de:"Löst die Sicherung wiederholt aus, das Gerät nicht anfassen; direkt an Service melden.",tr:"Sigorta tekrar tekrar atıyorsa cihaza dokunmayın, doğrudan servise bildirin."}},
+  {em:"💨",t:{en:"Fan not spinning / spinning slowly",de:"Lüfter dreht nicht / langsam",tr:"Fan dönmüyor / yavaş dönüyor"},codes:["Er19","Er64"],
+   note:{en:"Clear obstacles in front of the fan; if it won't spin, it may be the fan motor.",de:"Hindernisse vor dem Lüfter entfernen; dreht er nicht, kann es der Lüftermotor sein.",tr:"Fan önündeki engelleri kaldırın; dönmüyorsa fan motoru kaynaklı olabilir."}},
+  {em:"❓",t:{en:"There's a fault code on the screen",de:"Es wird ein Fehlercode angezeigt",tr:"Ekranda bir hata kodu var"},codes:[],gotoCode:true,
+   note:{en:"Enter the fault code to get step-by-step help.",de:"Geben Sie den Fehlercode für eine Schritt-für-Schritt-Hilfe ein.",tr:"Hata kodunu girerek adım adım çözüme geçebilirsiniz."}}
 ];
 
 const SERIES = {
-  varmup:{label:"Varm Up 2", sub:"Hava kaynaklı · R32", faults:FAULTS_VARMUP},
-  silent:{label:"Silent Pool", sub:"Havuz ısı pompası · R32", faults:FAULTS_SILENT}
+  varmup:{label:"Varm Up", sub:UI.varmupSub, faults:FAULTS_VARMUP},
+  silent:{label:"Varm Silent", sub:UI.silentSub, faults:FAULTS_SILENT}
 };
 
-/* ========================= UYGULAMA DURUMU ========================= */
+/* ülke kodları (Avrupa odaklı) + telefon ön ekleri */
+const COUNTRIES = [
+  {c:"DE",dial:"+49",en:"Germany",de:"Deutschland",tr:"Almanya"},
+  {c:"AT",dial:"+43",en:"Austria",de:"Österreich",tr:"Avusturya"},
+  {c:"CH",dial:"+41",en:"Switzerland",de:"Schweiz",tr:"İsviçre"},
+  {c:"NL",dial:"+31",en:"Netherlands",de:"Niederlande",tr:"Hollanda"},
+  {c:"BE",dial:"+32",en:"Belgium",de:"Belgien",tr:"Belçika"},
+  {c:"FR",dial:"+33",en:"France",de:"Frankreich",tr:"Fransa"},
+  {c:"IT",dial:"+39",en:"Italy",de:"Italien",tr:"İtalya"},
+  {c:"ES",dial:"+34",en:"Spain",de:"Spanien",tr:"İspanya"},
+  {c:"GB",dial:"+44",en:"United Kingdom",de:"Vereinigtes Königreich",tr:"Birleşik Krallık"},
+  {c:"PL",dial:"+48",en:"Poland",de:"Polen",tr:"Polonya"},
+  {c:"SE",dial:"+46",en:"Sweden",de:"Schweden",tr:"İsveç"},
+  {c:"NO",dial:"+47",en:"Norway",de:"Norwegen",tr:"Norveç"},
+  {c:"DK",dial:"+45",en:"Denmark",de:"Dänemark",tr:"Danimarka"},
+  {c:"CZ",dial:"+420",en:"Czechia",de:"Tschechien",tr:"Çekya"},
+  {c:"TR",dial:"+90",en:"Türkiye",de:"Türkei",tr:"Türkiye"},
+  {c:"OT",dial:"+",en:"Other",de:"Andere",tr:"Diğer"}
+];
+function countryName(o){return o[LANG]||o.en;}
+
+/* ===================== DURUM & YARDIMCI ===================== */
+const RECIPIENT = "info@varmeks.com";   // bildirimlerin gideceği servis e-postası
 const state = {series:"varmup", history:[], report:{}};
 const view = document.getElementById('view');
 const backBtn = document.getElementById('backBtn');
 
-function norm(c){return (c||"").toString().toLowerCase().replace(/[^0-9.]/g,"");} // "Er 03" -> "03"
-function findFault(series, code){
-  const n = norm(code);
-  if(!n) return null;
-  const base = n.split(".")[0];
-  return SERIES[series].faults.find(f => norm(f.code)===base) || null;
-}
+function norm(c){return (c||"").toString().toLowerCase().replace(/[^0-9.]/g,"");}
+function findFault(series,code){const n=norm(code);if(!n)return null;const base=n.split(".")[0];return SERIES[series].faults.find(f=>norm(f.code)===base)||null;}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-function go(fn, push=true){
+function go(fn,push=true){
   if(push) state.history.push(fn);
   backBtn.classList.toggle('show', state.history.length>1);
   view.style.animation='none'; void view.offsetWidth; view.style.animation='';
-  fn();
-  window.scrollTo({top:0,behavior:'instant'});
+  fn(); window.scrollTo({top:0,behavior:'instant'});
 }
-backBtn.onclick = ()=>{
-  if(state.history.length>1){ state.history.pop(); const prev=state.history[state.history.length-1];
-    backBtn.classList.toggle('show', state.history.length>1); view.style.animation='none'; void view.offsetWidth; view.style.animation=''; prev(); window.scrollTo({top:0}); }
+backBtn.onclick=()=>{
+  if(state.history.length>1){state.history.pop();const prev=state.history[state.history.length-1];
+    backBtn.classList.toggle('show',state.history.length>1);view.style.animation='none';void view.offsetWidth;view.style.animation='';prev();window.scrollTo({top:0});}
 };
-function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-/* ============================ EKRANLAR ============================ */
+/* statik UI çevirisi (header/foot) ve yeniden render */
+function applyStaticUI(){
+  document.documentElement.lang = LANG;
+  document.getElementById('brandName').textContent = t(UI.brand);
+  document.getElementById('brandSub').textContent  = t(UI.brandSub);
+  document.getElementById('footNote').textContent  = t(UI.foot);
+  document.querySelectorAll('#langPick button').forEach(b=>b.classList.toggle('on', b.dataset.l===LANG));
+}
+document.querySelectorAll('#langPick button').forEach(b=>{
+  b.onclick=()=>{ LANG=b.dataset.l; applyStaticUI(); const cur=state.history[state.history.length-1]; cur&&cur(); };
+});
 
+/* ===================== EKRANLAR ===================== */
 function home(){
-  view.innerHTML = `
+  view.innerHTML=`
     <section class="hero">
-      <div class="eyebrow">Isı Pompası Servisi</div>
-      <h1>Cihazınızda bir sorun mu var?</h1>
-      <p>Birkaç adımda nedenini birlikte bulalım. Çözemezsek tek dokunuşla servise iletelim.</p>
+      <div class="eyebrow">${t(UI.heroEyebrow)}</div>
+      <h1>${t(UI.heroH1)}</h1>
+      <p>${t(UI.heroP)}</p>
     </section>
-    <div class="lead">Nasıl başlamak istersiniz?</div>
-    <button class="pick" id="byCode">
-      <div class="ic">🔢</div>
-      <div class="tx"><b>Ekrandaki kodu girin</b><span>Cihaz "Er" ile başlayan bir kod gösteriyorsa</span></div>
-      <div class="arr">›</div>
-    </button>
-    <button class="pick" id="bySymptom">
-      <div class="ic">🩺</div>
-      <div class="tx"><b>Belirtiyi seçin</b><span>Kod yoksa, gözlemlediğiniz sorunu seçin</span></div>
-      <div class="arr">›</div>
-    </button>
-  `;
-  document.getElementById('byCode').onclick   = ()=>go(seriesPick.bind(null,'code'));
-  document.getElementById('bySymptom').onclick= ()=>go(seriesPick.bind(null,'symptom'));
+    <div class="lead">${t(UI.howStart)}</div>
+    <button class="pick" id="byCode"><div class="ic">🔢</div>
+      <div class="tx"><b>${t(UI.byCodeT)}</b><span>${t(UI.byCodeS)}</span></div><div class="arr">›</div></button>
+    <button class="pick" id="bySymptom"><div class="ic">🩺</div>
+      <div class="tx"><b>${t(UI.bySympT)}</b><span>${t(UI.bySympS)}</span></div><div class="arr">›</div></button>`;
+  document.getElementById('byCode').onclick=()=>go(seriesPick.bind(null,'code'));
+  document.getElementById('bySymptom').onclick=()=>go(seriesPick.bind(null,'symptom'));
 }
 
 function seriesPick(next){
-  view.innerHTML = `
-    <div class="step-h">
-      <div class="kick">Adım 1 / Cihaz</div>
-      <h2>Hangi cihaza sahipsiniz?</h2>
-      <p>Cihazın ön etiketinde veya kullanım kılavuzunda yazar. Emin değilseniz model adına bakın.</p>
-    </div>
-    <button class="pick" data-s="varmup">
-      <div class="ic">🌀</div>
-      <div class="tx"><b>Varm Up 2</b><span>Hava kaynaklı ısı pompası · R32</span></div>
-      <div class="arr">›</div>
-    </button>
-    <button class="pick" data-s="silent">
-      <div class="ic">🏊</div>
-      <div class="tx"><b>Silent Pool</b><span>Havuz ısı pompası · R32</span></div>
-      <div class="arr">›</div>
-    </button>
-  `;
-  view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
-    state.series=b.dataset.s;
-    go(next==='code'?codeEntry:symptomList);
-  });
+  view.innerHTML=`
+    <div class="step-h"><div class="kick">${t(UI.step1)}</div><h2>${t(UI.whichDevice)}</h2><p>${t(UI.whichDeviceS)}</p></div>
+    <button class="pick" data-s="varmup"><div class="ic">🌀</div>
+      <div class="tx"><b>${SERIES.varmup.label}</b><span>${t(UI.varmupSub)}</span></div><div class="arr">›</div></button>
+    <button class="pick" data-s="silent"><div class="ic">🏊</div>
+      <div class="tx"><b>${SERIES.silent.label}</b><span>${t(UI.silentSub)}</span></div><div class="arr">›</div></button>`;
+  view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{state.series=b.dataset.s;go(next==='code'?codeEntry:symptomList);});
 }
 
 function codeEntry(){
   const s=SERIES[state.series];
-  view.innerHTML = `
-    <div class="step-h">
-      <div class="kick">${esc(s.label)} · Adım 2</div>
-      <h2>Hata kodunu girin</h2>
-      <p>Cihaz ekranında gördüğünüz kodu yazın; nedenini ve yapmanız gerekenleri hemen gösterelim.</p>
-    </div>
+  view.innerHTML=`
+    <div class="step-h"><div class="kick">${esc(s.label)} · ${t(UI.step2code)}</div><h2>${t(UI.enterCode)}</h2><p>${t(UI.enterCodeS)}</p></div>
     <div class="codebox">
-      <label for="codeInput">📟 Ekranda görünen kod</label>
-      <div class="codeline">
-        <input id="codeInput" inputmode="decimal" placeholder="örn. 03  ·  20.48" autocomplete="off">
-        <button id="solveBtn">Göster</button>
-      </div>
+      <label for="codeInput">${t(UI.codeLabel)}</label>
+      <div class="codeline"><input id="codeInput" inputmode="decimal" placeholder="${LANG==='de'?'z. B.':LANG==='tr'?'örn.':'e.g.'} 03 · 20.48" autocomplete="off"><button id="solveBtn">${t(UI.show)}</button></div>
       <div class="err" id="codeErr"></div>
-      <div class="hint">Sadece <b>sayıyı</b> yazmanız yeterli — "Er" eklemenize gerek yok. <b>Er20</b> için ekranda ayrıca bir alt sayı görürsünüz; onu <b>nokta ile</b> ekleyin: örneğin <b>20.48</b>.</div>
+      <div class="hint">${t(UI.codeHint)}</div>
     </div>
-    <button class="seeall" id="seeAll">Tüm kod listesini göster ▾</button>
-    <div class="codelist" id="codeList"></div>
-  `;
-  const input=document.getElementById('codeInput');
-  const err=document.getElementById('codeErr');
-  const solve=()=>{
-    const v=input.value.trim();
-    if(!v){err.textContent="Lütfen bir hata kodu girin.";err.classList.add('show');return;}
+    <button class="seeall" id="seeAll">${t(UI.showAll)}</button>
+    <div class="codelist" id="codeList"></div>`;
+  const input=document.getElementById('codeInput'),err=document.getElementById('codeErr');
+  const solve=()=>{const v=input.value.trim();
+    if(!v){err.textContent=t(UI.errEmpty);err.classList.add('show');return;}
     const f=findFault(state.series,v);
-    if(!f){err.textContent=`"${esc(v)}" bu cihaz için tanımlı bir kod değil. Kodu doğru okuduğunuzdan emin olun veya listeden seçin.`;err.classList.add('show');return;}
-    err.classList.remove('show');
-    state.report.sub = norm(v).includes('.')?norm(v):null;
-    go(result.bind(null,f));
-  };
+    if(!f){err.textContent=`"${esc(v)}" ${t(UI.errInvalid)}`;err.classList.add('show');return;}
+    err.classList.remove('show');state.report.sub=norm(v).includes('.')?norm(v):null;go(result.bind(null,f));};
   document.getElementById('solveBtn').onclick=solve;
-  input.addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
-  input.focus();
-
-  // tüm liste
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')solve();});input.focus();
   const list=document.getElementById('codeList');
-  list.innerHTML = s.faults.map(f=>`
-    <div class="row" data-c="${esc(f.code)}">
-      <div class="tag">${esc(f.code)}</div>
-      <div class="nm">${esc(f.name)}</div>
-      <div class="sv">${f.type==='safe'?'🟢':f.type==='mixed'?'🟡':'🟠'}</div>
-    </div>`).join('');
-  list.querySelectorAll('.row').forEach(r=>r.onclick=()=>{
-    const f=findFault(state.series,r.dataset.c); state.report.sub=null; go(result.bind(null,f));
-  });
-  document.getElementById('seeAll').onclick=function(){
-    const open=list.classList.toggle('show');
-    this.textContent=open?'Listeyi gizle ▴':'Tüm kod listesini göster ▾';
-  };
+  list.innerHTML=s.faults.map(f=>`<div class="row" data-c="${esc(f.code)}"><div class="tag">${esc(f.code)}</div><div class="nm">${esc(t(f.name))}</div><div class="sv">${f.type==='safe'?'🟢':f.type==='mixed'?'🟡':'🟠'}</div></div>`).join('');
+  list.querySelectorAll('.row').forEach(r=>r.onclick=()=>{const f=findFault(state.series,r.dataset.c);state.report.sub=null;go(result.bind(null,f));});
+  document.getElementById('seeAll').onclick=function(){const open=list.classList.toggle('show');this.textContent=open?t(UI.hideList):t(UI.showAll);};
 }
 
 function symptomList(){
   const s=SERIES[state.series];
-  view.innerHTML = `
-    <div class="step-h">
-      <div class="kick">${esc(s.label)} · Adım 2</div>
-      <h2>Ne gözlemliyorsunuz?</h2>
-      <p>Size en yakın belirtiyi seçin. Birden fazla sorun varsa en belirgini ile başlayın.</p>
-    </div>
-    <div id="sympWrap"></div>
-  `;
+  view.innerHTML=`<div class="step-h"><div class="kick">${esc(s.label)} · ${t(UI.step2code)}</div><h2>${t(UI.whatObserve)}</h2><p>${t(UI.whatObserveS)}</p></div><div id="sympWrap"></div>`;
   const wrap=document.getElementById('sympWrap');
-  wrap.innerHTML = SYMPTOMS.map((sy,i)=>`
-    <button class="symp" data-i="${i}">
-      <span class="em">${sy.em}</span>
-      <b>${esc(sy.t)}</b>
-      <span class="arr">›</span>
-    </button>`).join('');
-  wrap.querySelectorAll('.symp').forEach(b=>b.onclick=()=>{
-    const sy=SYMPTOMS[+b.dataset.i];
-    if(sy.gotoCode){ go(codeEntry); return; }
-    go(symptomResult.bind(null,sy));
-  });
+  wrap.innerHTML=SYMPTOMS.map((sy,i)=>`<button class="symp" data-i="${i}"><span class="em">${sy.em}</span><b>${esc(t(sy.t))}</b><span class="arr">›</span></button>`).join('');
+  wrap.querySelectorAll('.symp').forEach(b=>b.onclick=()=>{const sy=SYMPTOMS[+b.dataset.i];if(sy.gotoCode){go(codeEntry);return;}go(symptomResult.bind(null,sy));});
 }
 
 function symptomResult(sy){
   const s=SERIES[state.series];
-  // belirtiye bağlı, bu seride var olan kodları çek
-  const matched = (sy.codes||[]).map(c=>findFault(state.series,c)).filter(Boolean);
-  const safeOnes = matched.filter(f=>f.type!=='service');
-
-  let body = `
-    <div class="step-h">
-      <div class="kick">${esc(s.label)} · Belirti</div>
-      <h2>${esc(sy.t)}</h2>
-    </div>
-    <div class="service-msg" style="background:var(--teal-wash);border-color:var(--line);color:var(--ink-soft)">${esc(sy.note)}</div>
-  `;
-
+  const matched=(sy.codes||[]).map(c=>findFault(state.series,c)).filter(Boolean);
+  const safeOnes=matched.filter(f=>f.type!=='service');
+  let body=`<div class="step-h"><div class="kick">${esc(s.label)} · ${t(UI.symptomKick)}</div><h2>${esc(t(sy.t))}</h2></div>
+    <div class="service-msg" style="background:var(--teal-wash);border-color:var(--line);color:var(--ink-soft)">${esc(t(sy.note))}</div>`;
   if(safeOnes.length){
-    // güvenle yapılabilecek ortak kontrolleri topla (tekrarsız)
-    const seen=new Set(); const checks=[];
-    safeOnes.forEach(f=>f.checks.forEach(ck=>{if(!seen.has(ck.n)){seen.add(ck.n);checks.push(ck);}}));
-    body += `
-      <div class="card">
-        <h3>🟢 Önce şunları kendiniz kontrol edebilirsiniz</h3>
-        ${checks.map((ck,i)=>`
-          <div class="check"><div class="n">${i+1}</div>
-            <div class="ct"><b>${esc(ck.n)}</b><span>${ck.s}</span></div></div>`).join('')}
-      </div>
-      <div class="resolveq">
-        <p>Bu kontrollerden sonra cihaz normale döndü mü?</p>
-        <div class="yn">
-          <button class="yes" id="ynYes">Evet, çalışıyor</button>
-          <button class="no" id="ynNo">Hayır, sürüyor</button>
-        </div>
-      </div>`;
+    const seen=new Set(),checks=[];
+    safeOnes.forEach(f=>f.checks.forEach(ck=>{if(!seen.has(ck.n.en)){seen.add(ck.n.en);checks.push(ck);}}));
+    body+=`<div class="card"><h3>${t(UI.checkFirst)}</h3>
+      ${checks.map((ck,i)=>`<div class="check"><div class="n">${i+1}</div><div class="ct"><b>${esc(t(ck.n))}</b><span>${esc(t(ck.s))}</span></div></div>`).join('')}</div>
+      <div class="resolveq"><p>${t(UI.resolvedQ)}</p><div class="yn"><button class="yes" id="ynYes">${t(UI.ynYes)}</button><button class="no" id="ynNo">${t(UI.ynNo)}</button></div></div>`;
   } else {
-    body += `
-      <div class="safety-note"><span class="em">⚠️</span><div>Bu belirti çoğunlukla yetkili servis müdahalesi gerektirir. Cihazın iç parçalarına, elektrik panosuna veya soğutucu gaz devresine <b>dokunmayın</b>.</div></div>
-      <button class="btn-primary" id="toService">Servise bildirim oluştur</button>
-      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>`;
+    body+=`<div class="safety-note"><span class="em">⚠️</span><div>${t(UI.serviceGeneric)}</div></div>
+      <button class="btn-primary" id="toService">${t(UI.toService)}</button><button class="btn-ghost" id="backHome">${t(UI.backHome)}</button>`;
   }
-
-  view.innerHTML = body;
+  view.innerHTML=body;
   if(safeOnes.length){
     document.getElementById('ynYes').onclick=()=>go(resolved);
-    document.getElementById('ynNo').onclick =()=>{ state.report.fault=safeOnes[0]; state.report.symptom=sy.t; go(reportForm); };
+    document.getElementById('ynNo').onclick=()=>{state.report.fault=safeOnes[0];state.report.symptom=t(sy.t);go(reportForm);};
   } else {
-    state.report.symptom=sy.t; state.report.fault=matched[0]||null;
+    state.report.symptom=t(sy.t);state.report.fault=matched[0]||null;
     document.getElementById('toService').onclick=()=>go(reportForm);
-    document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+    document.getElementById('backHome').onclick=()=>{state.history=[home];go(home,false);};
   }
 }
 
 function result(f){
-  const s=SERIES[state.series];
-  const isService = f.type==='service';
-  const subTxt = state.report.sub ? `<div class="summary-chip"><div class="tag">${esc(state.report.sub)}</div><span>Bu alt kodu servise iletmeniz teşhisi hızlandırır.</span></div>`:'';
-
-  let body = `
-    <div class="result-top ${isService?'service':'safe'}">
-      <span class="badge">${isService?'🛠 Servis gerekli':'🟢 Önce siz deneyin'}</span>
-      <div class="code">${esc(f.code)}</div>
-      <div class="nm">${esc(f.name)}</div>
-      <div class="desc">${esc(f.desc)}</div>
-    </div>
-    ${subTxt}
-  `;
-
-  if(f.safety){
-    body += `<div class="safety-note"><span class="em">⚠️</span><div>${f.safety.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</div></div>`;
-  }
-
-  if(f.checks && f.checks.length){
-    body += `
-      <div class="card">
-        <h3>Adım adım kontrol</h3>
-        ${f.checks.map((ck,i)=>`
-          <div class="check"><div class="n">${i+1}</div>
-            <div class="ct"><b>${esc(ck.n)}</b><span>${ck.s}</span></div></div>`).join('')}
-      </div>
-      <div class="resolveq">
-        <p>Bu adımlardan sonra cihaz normale döndü mü?</p>
-        <div class="yn">
-          <button class="yes" id="ynYes">Evet, çalışıyor</button>
-          <button class="no" id="ynNo">Hayır, sürüyor</button>
-        </div>
-      </div>`;
+  const isService=f.type==='service';
+  const subTxt=state.report.sub?`<div class="summary-chip"><div class="tag">${esc(state.report.sub)}</div><span>${t(UI.subCodeNote)}</span></div>`:'';
+  let body=`<div class="result-top ${isService?'service':'safe'}">
+      <span class="badge">${isService?t(UI.badgeService):t(UI.badgeSafe)}</span>
+      <div class="code">${esc(f.code)}</div><div class="nm">${esc(t(f.name))}</div><div class="desc">${esc(t(f.desc))}</div></div>${subTxt}`;
+  if(f.safety) body+=`<div class="safety-note"><span class="em">⚠️</span><div>${t(f.safety)}</div></div>`;
+  if(f.checks&&f.checks.length){
+    body+=`<div class="card"><h3>${t(UI.checkTitle)}</h3>
+      ${f.checks.map((ck,i)=>`<div class="check"><div class="n">${i+1}</div><div class="ct"><b>${esc(t(ck.n))}</b><span>${esc(t(ck.s))}</span></div></div>`).join('')}</div>
+      <div class="resolveq"><p>${t(UI.resolvedQ)}</p><div class="yn"><button class="yes" id="ynYes">${t(UI.ynYes)}</button><button class="no" id="ynNo">${t(UI.ynNo)}</button></div></div>`;
   } else {
-    // saf servis kodu
-    body += `
-      <div class="service-msg">${f.serviceReason?esc(f.serviceReason)+' ':''}<b>Bu işlem güvenliğiniz için yalnızca yetkili servis tarafından yapılır.</b> Aşağıdan birkaç bilgi girerek bildirim oluşturabilirsiniz.</div>
-      <button class="btn-primary" id="toService">Servise bildirim oluştur</button>
-      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>`;
+    body+=`<div class="service-msg">${f.serviceReason?esc(t(f.serviceReason))+' ':''}${t(UI.serviceOnly)}</div>
+      <button class="btn-primary" id="toService">${t(UI.toService)}</button><button class="btn-ghost" id="backHome">${t(UI.backHome)}</button>`;
   }
-
-  view.innerHTML = body;
-  state.report.fault=f;
-  if(f.checks && f.checks.length){
+  view.innerHTML=body;state.report.fault=f;
+  if(f.checks&&f.checks.length){
     document.getElementById('ynYes').onclick=()=>go(resolved);
-    document.getElementById('ynNo').onclick =()=>go(reportForm);
+    document.getElementById('ynNo').onclick=()=>go(reportForm);
   } else {
     document.getElementById('toService').onclick=()=>go(reportForm);
-    document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+    document.getElementById('backHome').onclick=()=>{state.history=[home];go(home,false);};
   }
 }
 
 function resolved(){
-  view.innerHTML = `
-    <div class="done">
-      <div class="big">✅</div>
-      <h2>Harika, sorun çözüldü</h2>
-      <p>Cihazınız normale döndü. Sorun kısa sürede tekrarlarsa servise bildirim oluşturmanızı öneririz.</p>
-      <button class="btn-ghost" id="toService" style="margin-top:0">Yine de servise bildir</button>
-      <button class="btn-ghost" id="backHome">Ana sayfaya dön</button>
-    </div>`;
+  view.innerHTML=`<div class="done"><div class="big">✅</div><h2>${t(UI.resolvedH)}</h2><p>${t(UI.resolvedP)}</p>
+    <button class="btn-ghost" id="toService" style="margin-top:0">${t(UI.reportAnyway)}</button>
+    <button class="btn-ghost" id="backHome">${t(UI.backHome)}</button></div>`;
   document.getElementById('toService').onclick=()=>go(reportForm);
-  document.getElementById('backHome').onclick =()=>{state.history=[home];go(home,false);};
+  document.getElementById('backHome').onclick=()=>{state.history=[home];go(home,false);};
 }
 
 function reportForm(){
-  const s=SERIES[state.series];
-  const f=state.report.fault;
-  const chip = f ? `<div class="summary-chip"><div class="tag">${esc(f.code)}</div><span>${esc(f.name)} — ${esc(s.label)}</span></div>`
-                 : `<div class="summary-chip"><div class="tag">${esc(s.label)}</div><span>${esc(state.report.symptom||'Genel arıza bildirimi')}</span></div>`;
-  view.innerHTML = `
-    <div class="step-h">
-      <div class="kick">Son adım</div>
-      <h2>Servise bildirim</h2>
-      <p>Bilgilerinizi girin; arıza özetiyle birlikte yetkili servise iletilsin.</p>
-    </div>
+  const s=SERIES[state.series],f=state.report.fault;
+  const chip=f?`<div class="summary-chip"><div class="tag">${esc(f.code)}</div><span>${esc(t(f.name))} — ${esc(s.label)}</span></div>`
+              :`<div class="summary-chip"><div class="tag">${esc(s.label)}</div><span>${esc(state.report.symptom||'')}</span></div>`;
+  const dialOpts=COUNTRIES.map(o=>`<option value="${o.dial}|${o.c}" ${o.c==='DE'?'selected':''}>${o.c} ${o.dial}</option>`).join('');
+  const ctryOpts=COUNTRIES.filter(o=>o.c!=='OT').map(o=>`<option value="${esc(countryName(o))}" ${o.c==='DE'?'selected':''}>${esc(countryName(o))}</option>`).join('')+`<option value="Other">${LANG==='de'?'Andere':LANG==='tr'?'Diğer':'Other'}</option>`;
+  view.innerHTML=`
+    <div class="step-h"><div class="kick">${t(UI.lastStep)}</div><h2>${t(UI.reportH)}</h2><p>${t(UI.reportP)}</p></div>
     ${chip}
-    <div class="field"><label>Ad Soyad</label><input id="r_name" placeholder="Adınız ve soyadınız"></div>
-    <div class="field"><label>Telefon</label><input id="r_phone" inputmode="tel" placeholder="05xx xxx xx xx"></div>
-    <div class="twocol">
-      <div class="field"><label>Şehir</label><input id="r_city" placeholder="örn. Konya"></div>
-      <div class="field"><label>İlçe <span class="opt">(isteğe bağlı)</span></label><input id="r_dist" placeholder=""></div>
-    </div>
-    <div class="field"><label>Adres <span class="opt">(isteğe bağlı)</span></label><input id="r_addr" placeholder="Cihazın bulunduğu adres"></div>
-    <div class="field"><label>Cihaz seri no <span class="opt">(varsa)</span></label><input id="r_serial" placeholder="Etiketteki seri numarası"></div>
-    <div class="field"><label>Sorunu kısaca anlatın <span class="opt">(isteğe bağlı)</span></label><textarea id="r_desc" placeholder="Ne zaman başladı, ne yaptınız, nasıl davranıyor..."></textarea></div>
-    <button class="btn-primary" id="sendBtn" disabled>Bildirimi gönder</button>
-    <div class="connect-note">Bu sürümde bildirim cihazınızda hazırlanır. Gerçek otomatik gönderim (e-posta / WhatsApp / form) bağlandığında, "Gönder" tek dokunuşla servise ulaşır.</div>
-  `;
-  const name=document.getElementById('r_name'), phone=document.getElementById('r_phone'), btn=document.getElementById('sendBtn');
-  const chk=()=>{btn.disabled = !(name.value.trim() && phone.value.trim());};
-  name.oninput=chk; phone.oninput=chk;
+    <div class="field"><label>${t(UI.fName)}</label><input id="r_name" placeholder="${t(UI.fNamePh)||t(UI.fNamePh)}"></div>
+    <div class="field"><label>${t(UI.fPhone)}</label><div class="phone"><select id="r_dial">${dialOpts}</select><input id="r_phone" inputmode="tel" placeholder="170 1234567"></div></div>
+    <div class="field"><label>${t(UI.fEmail)}</label><input id="r_email" inputmode="email" placeholder="${t(UI.fEmailPh)}"></div>
+    <div class="field"><label>${t(UI.fCountry)}</label><select id="r_country">${ctryOpts}</select></div>
+    <div class="field"><label>${t(UI.fCity)}</label><input id="r_city" placeholder=""></div>
+    <div class="field"><label>${t(UI.fAddress)} <span class="opt">${t(UI.optional)}</span></label><input id="r_addr" placeholder="${t(UI.fAddressPh)}"></div>
+    <div class="field"><label>${t(UI.fSerial)} <span class="opt">${t(UI.optional)}</span></label><input id="r_serial" placeholder="${t(UI.fSerialPh)}"></div>
+    <div class="field"><label>${t(UI.fDesc)} <span class="opt">${t(UI.optional)}</span></label><textarea id="r_desc" placeholder="${t(UI.fDescPh)}"></textarea></div>
+    <button class="btn-primary" id="sendBtn" disabled>${t(UI.sendReport)}</button>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:12.5px;color:var(--ink-soft);line-height:1.5;cursor:pointer">
+      <input type="checkbox" id="r_consent" style="width:18px;height:18px;flex:0 0 auto;margin-top:1px;accent-color:var(--teal)">
+      <span>${t(UI.consent)}</span>
+    </label>
+    <div class="connect-note">${t(UI.mailOpen)} <b>${RECIPIENT}</b></div>`;
+  const name=document.getElementById('r_name'),phone=document.getElementById('r_phone'),email=document.getElementById('r_email'),consent=document.getElementById('r_consent'),btn=document.getElementById('sendBtn');
+  const emailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  const chk=()=>{btn.disabled=!(name.value.trim()&&phone.value.trim()&&emailOk(email.value.trim())&&consent.checked);};
+  [name,phone,email].forEach(el=>el.oninput=chk); consent.onchange=chk;
   btn.onclick=()=>{
+    const dialVal=document.getElementById('r_dial').value.split('|')[0];
     state.report.customer={
-      name:name.value.trim(), phone:phone.value.trim(),
+      name:name.value.trim(),
+      phone:dialVal+' '+phone.value.trim(),
+      email:email.value.trim(),
+      country:document.getElementById('r_country').value,
       city:document.getElementById('r_city').value.trim(),
-      dist:document.getElementById('r_dist').value.trim(),
       addr:document.getElementById('r_addr').value.trim(),
       serial:document.getElementById('r_serial').value.trim(),
       desc:document.getElementById('r_desc').value.trim()
@@ -726,41 +760,45 @@ function reportForm(){
 }
 
 function sent(){
-  const r=state.report, s=SERIES[state.series], f=r.fault, c=r.customer||{};
-  const ticket = "VB-" + new Date().toISOString().slice(2,10).replace(/-/g,"") + "-" +
-                 Math.floor(1000+Math.random()*9000);
-  const lines = [
-    `BİLDİRİM NO : ${ticket}`,
-    `TARİH       : ${new Date().toLocaleString('tr-TR')}`,
-    `CİHAZ       : ${s.label} (${s.sub})`,
-    f ? `HATA KODU   : ${f.code} — ${f.name}` : `BELİRTİ     : ${r.symptom||'-'}`,
-    r.sub ? `ALT KOD     : ${r.sub}` : null,
+  const r=state.report,s=SERIES[state.series],f=r.fault,c=r.customer||{};
+  const ticket="HP-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.floor(1000+Math.random()*9000);
+  const L=k=>t(UI[k]);
+  const lines=[
+    `${L('rNo')}    : ${ticket}`,
+    `${L('rDate')}  : ${new Date().toLocaleString(LANG==='de'?'de-DE':LANG==='tr'?'tr-TR':'en-GB')}`,
+    `${L('rDevice')}: ${s.label} (${t(s.sub)})`,
+    f?`${L('rCode')}  : ${f.code} — ${t(f.name)}`:`${L('rSymptom')}: ${r.symptom||'-'}`,
+    r.sub?`${L('rSub')}    : ${r.sub}`:null,
     `─────────────────────────`,
-    `AD SOYAD    : ${c.name||'-'}`,
-    `TELEFON     : ${c.phone||'-'}`,
-    `ŞEHİR       : ${[c.city,c.dist].filter(Boolean).join(' / ')||'-'}`,
-    c.addr?`ADRES       : ${c.addr}`:null,
-    c.serial?`SERİ NO     : ${c.serial}`:null,
-    c.desc?`AÇIKLAMA    : ${c.desc}`:null
+    `${L('rName')}   : ${c.name||'-'}`,
+    `${L('rPhone')}  : ${c.phone||'-'}`,
+    `${L('rEmail')}  : ${c.email||'-'}`,
+    `${L('rCountry')}: ${c.country||'-'}`,
+    `${L('rCity')}   : ${c.city||'-'}`,
+    c.addr?`${L('rAddr')} : ${c.addr}`:null,
+    c.serial?`${L('rSerial')}: ${c.serial}`:null,
+    c.desc?`${L('rNotes')} : ${c.desc}`:null
   ].filter(Boolean).join("\n");
+  view.innerHTML=`<div class="sent"><div class="ring">✓</div><h2>${t(UI.sentH)}</h2><p>${t(UI.sentP)}</p>
+    <div class="ticket">${ticket}</div><div class="preview">${esc(lines)}</div>
+    <button class="btn-primary" id="mailBtn">${t(UI.openMail)}</button>
+    <button class="btn-ghost" id="copyBtn">${t(UI.copySummary)}</button>
+    <div class="connect-note">${t(UI.mailFail)} <b>${RECIPIENT}</b></div>
+    <button class="btn-ghost" id="newBtn">${t(UI.newReport)}</button></div>`;
 
-  view.innerHTML = `
-    <div class="sent">
-      <div class="ring">✓</div>
-      <h2>Bildiriminiz hazır</h2>
-      <p>Aşağıdaki özet servise iletilmek üzere oluşturuldu. Bildirim numaranızı saklayın.</p>
-      <div class="ticket">${ticket}</div>
-      <div class="preview">${esc(lines)}</div>
-      <button class="btn-primary" id="copyBtn">Özeti kopyala</button>
-      <button class="btn-ghost" id="newBtn">Yeni bildirim</button>
-    </div>`;
-  document.getElementById('copyBtn').onclick=function(){
-    navigator.clipboard?.writeText(lines).then(()=>{this.textContent="Kopyalandı ✓";},()=>{this.textContent="Kopyalanamadı";});
-  };
+  const subjectParts = [ "Fault report", ticket, s.label, f?f.code:(r.symptom||"") ].filter(Boolean);
+  const subject = subjectParts.join(" · ");
+  const mailto = "mailto:"+RECIPIENT+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(lines);
+  const openMail=()=>{ window.location.href = mailto; };
+  document.getElementById('mailBtn').onclick=openMail;
+  document.getElementById('copyBtn').onclick=function(){navigator.clipboard?.writeText(lines).then(()=>{this.textContent=t(UI.copied);},()=>{});};
   document.getElementById('newBtn').onclick=()=>{state.report={};state.history=[home];go(home,false);};
+  // bildirim hazır olur olmaz mail uygulamasını otomatik aç
+  setTimeout(openMail, 350);
 }
 
 /* başlat */
+applyStaticUI();
 state.history=[home]; home();
 </script>
 </body>
