@@ -263,6 +263,23 @@ const UI = {
   howStart:{tr:"Nasıl başlayalım?",en:"How should we start?",de:"Wie fangen wir an?"},
   byCodeT:{tr:"Ekranda bir kod var",en:"There's a code on the screen",de:"Ein Code wird angezeigt"},
   byCodeS:{tr:'"Er" ile başlayan bir kod görüyorsanız',en:'If you see a code starting with "Er"',de:'Wenn ein Code mit „Er" erscheint'},
+
+  /* --- ana sayfa girişleri --- */
+  homeLead:{tr:"Ne yapmak istiyorsunuz?",en:"What would you like to do?",de:"Was möchten Sie tun?"},
+  faultT:{tr:"Cihazımda arıza var",en:"My unit has a fault",de:"Mein Gerät hat eine Störung"},
+  faultS:{tr:"Hata kodu veya belirtiden nedenini bulalım",en:"Find the cause from a code or symptom",de:"Ursache über Code oder Symptom finden"},
+
+  /* --- bilgilendirme --- */
+  infoT:{tr:"Cihazımı tanımak istiyorum",en:"I want to learn about my unit",de:"Ich möchte mein Gerät kennenlernen"},
+  infoS:{tr:"Kullanım, bakım ve kış hazırlığı",en:"Use, maintenance and winter prep",de:"Betrieb, Wartung und Winterfest"},
+  infoPickH:{tr:"Hangi cihaz hakkında bilgi almak istiyorsunuz?",en:"Which unit would you like to read about?",de:"Über welches Gerät möchten Sie lesen?"},
+  infoPickS:{tr:"Kullanım kılavuzundan derlenmiş bilgiler.",en:"Compiled from the user manual.",de:"Aus der Bedienungsanleitung zusammengestellt."},
+  infoTopicsH:{tr:"Bilgilendirme",en:"Guide",de:"Ratgeber"},
+  infoTopicsS:{tr:"Bir konu seçin.",en:"Pick a topic.",de:"Wählen Sie ein Thema."},
+  infoManual:{tr:"Bu bilgiler kullanım kılavuzundan derlenmiştir. Ayrıntı için kılavuzun ilgili bölümüne bakın.",
+              en:"Compiled from the user manual. See the relevant section for details.",
+              de:"Aus der Bedienungsanleitung. Details im entsprechenden Abschnitt."},
+  backTopics:{tr:"Konulara dön",en:"Back to topics",de:"Zurück zu den Themen"},
   bySympT:{tr:"Kod yok, sorunu anlatayım",en:"No code, let me describe it",de:"Kein Code, ich beschreibe es"},
   bySympS:{tr:"Gözlemlediğiniz belirtiyi seçin",en:"Pick the symptom you observe",de:"Wählen Sie das beobachtete Symptom"},
 
@@ -727,6 +744,333 @@ const FAULTS_SILENT = [
 
   sensor("Er42",{tr:"Dahili serpantin sensörü arızası",en:"Internal coil sensor fault",de:"Innenregister-Fühlerfehler"})
 ];
+/* ===================== BİLGİLENDİRME İÇERİĞİ =====================
+   Kaynak: Varm Up R32 ve Silent Pool R32 kullanım kılavuzları
+   Yalnızca son kullanıcıyı ilgilendiren bölümler alınmıştır;
+   kurulum, elektrik şeması ve servis parametreleri kasıtlı olarak dışarıda bırakıldı. */
+
+const INFO = {
+  varmup:[
+    {id:'what',em:"🌀",
+     t:{tr:"Cihaz nasıl çalışır?",en:"How does it work?",de:"Wie funktioniert es?"},
+     body:[
+      {h:{tr:"Isıyı üretmez, taşır",en:"It moves heat, doesn't make it",de:"Es transportiert Wärme"},
+       p:{tr:"Isı pompası dış havadaki ısıyı alıp suya aktarır. Bu yüzden elektrikli ısıtıcıdan çok daha az elektrik harcar — enerjiyi ısı üretmek için değil, var olan ısıyı taşımak için kullanır.",
+          en:"The heat pump takes heat from the outside air and moves it into water. That's why it uses far less electricity than an electric heater — the energy moves existing heat rather than creating it.",
+          de:"Die Wärmepumpe entzieht der Außenluft Wärme und überträgt sie ins Wasser. Deshalb verbraucht sie deutlich weniger Strom als ein Elektroheizer."}},
+      {h:{tr:"Soğukta da çalışır",en:"It works in the cold too",de:"Auch bei Kälte"},
+       p:{tr:"Bu seri −30 °C dış hava sıcaklığına kadar çalışabilir. Hava soğudukça verim düşer, bu normaldir; cihaz durmaz, daha uzun süre çalışır.",
+          en:"This series runs down to −30 °C outside. Efficiency drops as it gets colder — that's normal; the unit doesn't stop, it simply runs longer.",
+          de:"Diese Serie arbeitet bis −30 °C Außentemperatur. Bei Kälte sinkt die Effizienz — das ist normal; das Gerät läuft dann länger."}},
+      {h:{tr:"Ne için tasarlandı",en:"What it's designed for",de:"Wofür es gedacht ist"},
+       p:{tr:"Kullanım sıcak suyu ve ev ısıtması için tasarlanmıştır. Modeline göre soğutma da yapabilir.",
+          en:"Designed for domestic hot water and home heating. Depending on the model it can also cool.",
+          de:"Für Warmwasser und Hausheizung ausgelegt. Je nach Modell auch zum Kühlen."}}
+     ]},
+
+    {id:'normal',em:"✅",
+     t:{tr:"Bunlar normal, endişelenmeyin",en:"These are normal, don't worry",de:"Das ist normal"},
+     body:[
+      {h:{tr:"Alttan su damlaması",en:"Water dripping underneath",de:"Wasser tropft unten"},
+       p:{tr:"Cihaz havadan ısı çekerken nem yoğuşur ve alttan damlar. Isıtma sırasında günde onlarca litre su çıkması normaldir. Sızıntı ancak boru bağlantılarından geliyorsa sorundur.",
+          en:"As the unit draws heat from the air, moisture condenses and drips out. Tens of litres a day during heating is normal. It's only a problem if water comes from pipe joints.",
+          de:"Beim Wärmeentzug kondensiert Feuchtigkeit und tropft ab. Mehrere Liter täglich sind normal. Problematisch nur, wenn Wasser aus Rohrverbindungen kommt."}},
+      {h:{tr:"Serpantinde buzlanma ve defrost",en:"Frost on the coil and defrost",de:"Reif am Register und Abtauen"},
+       p:{tr:"Soğuk havada dış serpantinde buz oluşur. Cihaz belirli aralıklarla kendi kendine defrost yapar; bu sırada sesi değişir, buhar çıkabilir ve kısa süre ısıtma durur. Birkaç dakika sürer.",
+          en:"Ice forms on the outdoor coil in cold weather. The unit defrosts itself periodically — the sound changes, steam may appear and heating pauses briefly. It lasts a few minutes.",
+          de:"Bei Kälte bildet sich Eis am Außenregister. Das Gerät taut regelmäßig selbst ab — der Klang ändert sich, Dampf kann austreten, das Heizen pausiert kurz."}},
+      {h:{tr:"Fan hızının değişmesi",en:"Fan speed changing",de:"Wechselnde Lüfterdrehzahl"},
+       p:{tr:"İnverter teknolojisi ihtiyaca göre hızı sürekli ayarlar. Fanın ve kompresörün hızlanıp yavaşlaması arıza değil, tasarruf davranışıdır.",
+          en:"Inverter technology constantly adjusts speed to demand. The fan and compressor speeding up and slowing down is efficiency, not a fault.",
+          de:"Die Invertertechnik passt die Drehzahl laufend an. Schnelleres und langsameres Laufen ist Effizienz, kein Fehler."}}
+     ]},
+
+    {id:'save',em:"💡",
+     t:{tr:"Enerji tasarrufu",en:"Saving energy",de:"Energie sparen"},
+     body:[
+      {h:{tr:"Sıcaklığı gereksiz yükseltmeyin",en:"Don't set it higher than needed",de:"Nicht höher einstellen als nötig"},
+       p:{tr:"Maksimum su sıcaklığı olarak 60 °C önerilir. Daha yükseği konforu artırmaz ama tüketimi belirgin biçimde artırır.",
+          en:"A maximum water temperature of 60 °C is recommended. Higher doesn't add comfort but noticeably increases consumption.",
+          de:"Empfohlen sind maximal 60 °C. Höhere Werte bringen keinen Komfort, erhöhen aber den Verbrauch."}},
+      {h:{tr:"Gündüz çalıştırın",en:"Run it during the day",de:"Tagsüber betreiben"},
+       p:{tr:"Dış hava ne kadar sıcaksa cihaz o kadar verimli çalışır. Mümkünse ısıtmayı günün sıcak saatlerine kaydırın.",
+          en:"The warmer the outside air, the more efficient the unit. Where possible, shift heating to the warmer hours.",
+          de:"Je wärmer die Außenluft, desto effizienter. Heizen möglichst in die warmen Stunden legen."}},
+      {h:{tr:"Uzun süre kullanmayacaksanız",en:"If you won't use it for a while",de:"Bei längerer Nichtnutzung"},
+       p:{tr:"Sıcak suya uzun süre ihtiyacınız olmayacaksa cihazı kapatmak veya hedef sıcaklığı düşürmek tüketimi azaltır.",
+          en:"If you won't need hot water for a long period, switching off or lowering the target cuts consumption.",
+          de:"Wird längere Zeit kein Warmwasser benötigt, Gerät ausschalten oder Zieltemperatur senken."}},
+      {h:{tr:"Konumu önemli",en:"Location matters",de:"Der Standort zählt"},
+       p:{tr:"Cihazın rüzgâr, kar ve sert soğuktan mümkün olduğunca korunan bir yerde olması hem verimi artırır hem buzlanmayı azaltır. Önü her zaman açık kalmalıdır.",
+          en:"Sheltering the unit from wind, snow and severe cold improves efficiency and reduces icing. Keep the front clear at all times.",
+          de:"Schutz vor Wind, Schnee und starker Kälte steigert die Effizienz und mindert Vereisung. Die Front muss frei bleiben."}}
+     ]},
+
+    {id:'care',em:"🧰",
+     t:{tr:"Düzenli bakım",en:"Regular maintenance",de:"Regelmäßige Wartung"},
+     body:[
+      {h:{tr:"Önünü açık tutun",en:"Keep the front clear",de:"Front frei halten"},
+       p:{tr:"Dış ünitenin hava giriş ve çıkışında yaprak, kar, eşya veya bitki olmamalı. Tıkalı hava akışı hem verimi düşürür hem yüksek basınç arızasına yol açar.",
+          en:"No leaves, snow, objects or plants at the air inlet and outlet. Blocked airflow lowers efficiency and causes high-pressure faults.",
+          de:"Keine Blätter, Schnee, Gegenstände oder Pflanzen an Luftein- und -austritt. Blockierte Luft senkt die Effizienz und führt zu Hochdruckfehlern."}},
+      {h:{tr:"Su filtresini kontrol ettirin",en:"Have the water filter checked",de:"Wasserfilter prüfen lassen"},
+       p:{tr:"Su devresindeki pislik tutucu zamanla tıkanır ve debiyi düşürür. Sezon başında kontrol edilmesi en sık görülen arızaların çoğunu önler.",
+          en:"The strainer in the water circuit clogs over time and reduces flow. A check at the start of the season prevents most common faults.",
+          de:"Der Schmutzfänger verstopft mit der Zeit. Eine Prüfung zu Saisonbeginn verhindert die häufigsten Fehler."}},
+      {h:{tr:"Kanatçıkları temizleyin",en:"Clean the fins",de:"Lamellen reinigen"},
+       p:{tr:"Ön ızgaradaki toz ve tüy birikintisini elektrik kapalıyken yumuşak fırça ve suyla temizleyebilirsiniz. Kanatçıklar keskindir, dikkatli olun; basınçlı yıkama kullanmayın.",
+          en:"With the power off, clean dust and fluff from the front grille using a soft brush and water. The fins are sharp — take care, and never use a pressure washer.",
+          de:"Bei ausgeschaltetem Strom Staub mit weicher Bürste und Wasser entfernen. Lamellen sind scharf; keinen Hochdruckreiniger verwenden."}},
+      {h:{tr:"Su sistemine hava girmesin",en:"Keep air out of the water system",de:"Keine Luft im Wassersystem"},
+       p:{tr:"Su besleme sistemini düzenli kontrol edin. Sisteme hava girmesi ve düşük su akışı cihazın performansını ve ömrünü düşürür.",
+          en:"Check the water supply system regularly. Air ingress and low flow reduce performance and shorten the unit's life.",
+          de:"Wasserversorgung regelmäßig prüfen. Lufteintritt und geringer Durchfluss mindern Leistung und Lebensdauer."}}
+     ]},
+
+    {id:'winter',em:"❄️",
+     t:{tr:"Kış hazırlığı",en:"Getting ready for winter",de:"Vorbereitung auf den Winter"},
+     body:[
+      {h:{tr:"Suyu boşaltın",en:"Drain the water",de:"Wasser ablassen"},
+       p:{tr:"Cihazı kış boyunca kullanmayacaksanız ısı eşanjörü tarafındaki suyu mutlaka boşaltın. İçeride kalan su donar ve eşanjörü çatlatır.",
+          en:"If you won't use the unit through winter, always drain the water on the heat exchanger side. Water left inside freezes and cracks the exchanger.",
+          de:"Bei Nichtnutzung im Winter das Wasser am Wärmetauscher unbedingt ablassen. Eingeschlossenes Wasser gefriert und sprengt den Tauscher."}},
+      {h:{tr:"Donma hasarı garanti dışıdır",en:"Freeze damage isn't covered",de:"Frostschaden ist ausgeschlossen"},
+       p:{tr:"Kılavuzda açıkça belirtilir: kış aylarında cihazın kapatılmaması veya su devresinin boşaltılmaması sonucu oluşan donma hasarları garanti kapsamı dışındadır. Bu, yılda birkaç dakikalık bir işlemle önlenebilir.",
+          en:"The manual states it plainly: freeze damage caused by not switching off or not draining the circuit in winter is outside warranty. A few minutes' work each year prevents it.",
+          de:"Die Anleitung ist eindeutig: Frostschäden durch fehlendes Abschalten oder Entleeren sind von der Garantie ausgeschlossen. Wenige Minuten Arbeit verhindern das."}},
+      {h:{tr:"Örtü kullanın",en:"Use a cover",de:"Abdeckung verwenden"},
+       p:{tr:"Kışa hazırlandıktan sonra cihazın özel kışlık örtüsüyle kapatılması tercih edilir. Cihaz çalışırken örtü kullanılmaz.",
+          en:"Once winterised, covering the unit with its dedicated winter cover is preferable. Never use a cover while the unit runs.",
+          de:"Nach dem Winterfestmachen ist eine spezielle Winterabdeckung sinnvoll. Niemals im Betrieb abdecken."}},
+      {h:{tr:"Tekrar çalıştırmadan önce",en:"Before starting it again",de:"Vor dem Wiedereinschalten"},
+       p:{tr:"Sezon başında cihazı çalıştırmadan önce sistemde yeterli su olduğundan emin olun. Susuz çalıştırma ciddi hasara yol açar ve garanti kapsamı dışındadır.",
+          en:"Before restarting at the start of the season, make sure there's enough water in the system. Running dry causes serious damage and isn't covered by warranty.",
+          de:"Vor dem Saisonstart sicherstellen, dass genug Wasser im System ist. Trockenlauf verursacht schwere Schäden und ist nicht gedeckt."}}
+     ]},
+
+    {id:'warranty',em:"📄",
+     t:{tr:"Garanti neyi kapsamaz?",en:"What the warranty doesn't cover",de:"Was die Garantie nicht abdeckt"},
+     body:[
+      {h:{tr:"Yetkisiz müdahale",en:"Unauthorised intervention",de:"Unbefugte Eingriffe"},
+       p:{tr:"Yetkili servis dışında yapılan tamir, gaz dolumu, elektrik bağlantısı değişikliği veya sökme-takma işlemleri garantiyi düşürür. Uygulamada \"servise bırakın\" dediğimiz durumların asıl nedeni budur.",
+          en:"Repairs, gas refills, wiring changes or dismantling by anyone other than authorised service void the warranty. That's the real reason this app says \"leave it to service\".",
+          de:"Reparaturen, Gasbefüllung, Verkabelungsänderungen oder Demontage außerhalb des autorisierten Service heben die Garantie auf."}},
+      {h:{tr:"Elektrik kaynaklı hasarlar",en:"Electrical damage",de:"Elektrische Schäden"},
+       p:{tr:"Yüksek veya düşük voltaj, ani dalgalanmalar, yanlış tesisat bağlantısı ve topraklama eksikliği nedeniyle oluşan hasarlar kapsam dışıdır. Sigorta ve topraklaması olmayan tesisat da aynı şekilde.",
+          en:"Damage from high or low voltage, surges, incorrect wiring or missing earthing is excluded — as is an installation without a fuse or earth.",
+          de:"Schäden durch Über-/Unterspannung, Spannungsspitzen, falsche Verkabelung oder fehlende Erdung sind ausgeschlossen."}},
+      {h:{tr:"Su kaynaklı sorunlar",en:"Water-related problems",de:"Wasserbedingte Probleme"},
+       p:{tr:"Aşırı kireçli, tortulu veya kirli su nedeniyle oluşan tıkanma ve arızalar kapsam dışıdır. Su kalitesi kötüyse filtre ve kireç önleyici kullanın.",
+          en:"Blockages and faults caused by very hard, silty or dirty water are excluded. If water quality is poor, use filtration and scale protection.",
+          de:"Verstopfungen durch sehr kalkhaltiges, schlammiges oder schmutziges Wasser sind ausgeschlossen."}},
+      {h:{tr:"Yanlış kullanım",en:"Incorrect use",de:"Falsche Bedienung"},
+       p:{tr:"Cihaz sıcakken aniden soğuk su verilmesi, susuz çalıştırma ve kılavuza aykırı kullanım kapsam dışıdır. Nakliye, darbe, düşme ve kimyasal maruziyet de öyle.",
+          en:"Suddenly feeding cold water into a hot unit, running it dry and use contrary to the manual are excluded — as are transport damage, impacts, drops and chemical exposure.",
+          de:"Plötzliches Kaltwasser bei heißem Gerät, Trockenlauf und anleitungswidriger Betrieb sind ausgeschlossen."}}
+     ]},
+
+    {id:'app',em:"📱",
+     t:{tr:"Telefondan kontrol (Wi-Fi)",en:"Control from your phone (Wi-Fi)",de:"Steuerung per Smartphone (WLAN)"},
+     body:[
+      {h:{tr:"Smart Life uygulaması",en:"The Smart Life app",de:"Die Smart-Life-App"},
+       p:{tr:"Cihaz, Android ve iOS için \"Smart Life\" uygulamasıyla kullanılabilir. Uygulama mağazasından indirip e-posta ile hesap oluşturmanız yeterlidir.",
+          en:"The unit works with the \"Smart Life\" app for Android and iOS. Download it from the app store and create an account with your email.",
+          de:"Das Gerät funktioniert mit der App „Smart Life\" für Android und iOS. Konto per E-Mail anlegen."}},
+      {h:{tr:"Neler yapabilirsiniz",en:"What you can do",de:"Was möglich ist"},
+       p:{tr:"Cihazı açıp kapatabilir, modu (ısıtma / soğutma / sıcak su) değiştirebilir, hedef sıcaklığı ayarlayabilir, zamanlayıcı kurabilir ve güç tüketimi grafiğini görebilirsiniz. Bir arıza oluştuğunda arıza bilgisi uygulamada da görünür.",
+          en:"Switch the unit on and off, change mode (heating / cooling / hot water), set the target temperature, create timers and view the power consumption chart. Fault information also appears in the app.",
+          de:"Ein- und ausschalten, Modus wechseln, Zieltemperatur einstellen, Timer anlegen und Verbrauch ansehen. Fehlermeldungen erscheinen ebenfalls in der App."}},
+      {h:{tr:"Wi-Fi ağı 2,4 GHz olmalı",en:"The Wi-Fi must be 2.4 GHz",de:"WLAN muss 2,4 GHz sein"},
+       p:{tr:"Cihaz yalnızca 2,4 GHz ağa bağlanır. Telefonunuz 5 GHz ağdaysa eşleştirme başarısız olur — bağlanırken telefonu 2,4 GHz ağa alın.",
+          en:"The unit only connects to 2.4 GHz networks. If your phone is on 5 GHz, pairing fails — switch it to the 2.4 GHz network while connecting.",
+          de:"Das Gerät verbindet sich nur mit 2,4-GHz-Netzen. Bei 5 GHz schlägt die Kopplung fehl."}},
+      {h:{tr:"Ev halkıyla paylaşın",en:"Share with your household",de:"Mit dem Haushalt teilen"},
+       p:{tr:"Cihazı uygulama üzerinden başka bir hesapla paylaşabilirsiniz; böylece evdeki herkes kontrol edebilir.",
+          en:"You can share the unit with another account in the app so everyone at home can control it.",
+          de:"Sie können das Gerät mit weiteren Konten teilen, sodass alle im Haushalt es bedienen können."}}
+     ]},
+
+    {id:'safety',em:"⚠️",
+     t:{tr:"Güvenlik",en:"Safety",de:"Sicherheit"},
+     body:[
+      {h:{tr:"Elektrik panosunu açmayın",en:"Don't open the electrical panel",de:"Schaltkasten nicht öffnen"},
+       p:{tr:"Cihazın elektrik bölmesinde ölümcül gerilim bulunur. Cihaz kapalıyken bile kondansatörlerde yük kalabilir. Kapağı yalnızca yetkili servis açar.",
+          en:"The electrical compartment carries lethal voltage, and capacitors can hold a charge even when the unit is off. Only authorised service opens it.",
+          de:"Im Schaltkasten liegt lebensgefährliche Spannung an; Kondensatoren können auch ausgeschaltet geladen sein. Nur autorisierter Service öffnet ihn."}},
+      {h:{tr:"Soğutucu devresine dokunmayın",en:"Don't touch the refrigerant circuit",de:"Kältekreis nicht berühren"},
+       p:{tr:"Cihaz R32 soğutucu akışkan kullanır. Bakır borular, servis vanaları ve gaz devresine müdahale sertifika gerektirir; hem tehlikeli hem garanti dışıdır.",
+          en:"The unit uses R32 refrigerant. Working on the copper lines, service valves or gas circuit requires certification — it's dangerous and voids the warranty.",
+          de:"Das Gerät nutzt R32. Arbeiten an Kupferleitungen, Serviceventilen oder Gaskreis erfordern eine Zertifizierung."}},
+      {h:{tr:"Sigorta tekrar atıyorsa",en:"If the breaker keeps tripping",de:"Wenn die Sicherung wiederholt auslöst"},
+       p:{tr:"Sigortayı bir kez kaldırabilirsiniz. Tekrar atıyorsa cihaza dokunmayın ve tekrar kaldırmayı denemeyin; doğrudan servise bildirin.",
+          en:"You may reset the breaker once. If it trips again, don't touch the unit and don't keep resetting — report it to service.",
+          de:"Sie dürfen die Sicherung einmal zurücksetzen. Löst sie erneut aus, Gerät nicht anfassen und Service melden."}},
+      {h:{tr:"Fanı elle döndürmeyin",en:"Never turn the fan by hand",de:"Ventilator nie von Hand drehen"},
+       p:{tr:"Cihaz beklemede görünse bile fan her an çalışabilir. Izgaraya parmak veya alet sokmayın.",
+          en:"The fan can start at any moment even if the unit looks idle. Don't put fingers or tools through the grille.",
+          de:"Der Ventilator kann jederzeit anlaufen. Keine Finger oder Werkzeuge ins Gitter."}}
+     ]}
+  ],
+
+  silent:[
+    {id:'what',em:"🏊",
+     t:{tr:"Cihaz nasıl çalışır?",en:"How does it work?",de:"Wie funktioniert es?"},
+     body:[
+      {h:{tr:"Havuz suyunu havadan ısıtır",en:"It heats pool water from the air",de:"Es erwärmt Poolwasser aus der Luft"},
+       p:{tr:"Cihaz dış havadaki ısıyı alır ve içinden geçen havuz suyuna aktarır. Suyu cihaza havuzun kendi filtre pompası basar — cihazın içinde ayrı bir pompa yoktur.",
+          en:"The unit takes heat from the outside air and transfers it to the pool water flowing through it. The pool's own filter pump moves that water — there's no separate pump inside.",
+          de:"Das Gerät entzieht der Außenluft Wärme und überträgt sie auf das durchströmende Poolwasser. Die Filterpumpe des Pools fördert das Wasser."}},
+      {h:{tr:"Filtre pompası çalışmadan ısıtma olmaz",en:"No heating without the filter pump",de:"Kein Heizen ohne Filterpumpe"},
+       p:{tr:"Bu en önemli kuraldır: filtre pompası durduğunda cihaz da ısıtmayı durdurur. Zamanlayıcıyla çalışan bir sisteminiz varsa, ısı pompasının çalışma saatleri filtre pompasının saatleri içinde kalmalıdır.",
+          en:"This is the key rule: when the filter pump stops, heating stops. If your system runs on a timer, the heat pump's hours must sit inside the filter pump's hours.",
+          de:"Die wichtigste Regel: Steht die Filterpumpe, stoppt die Heizung. Bei Zeitschaltung müssen die Laufzeiten der Wärmepumpe innerhalb der Pumpenzeiten liegen."}},
+      {h:{tr:"Isıtma yavaştır, bu normaldir",en:"Heating is slow, and that's normal",de:"Langsames Aufheizen ist normal"},
+       p:{tr:"Havuz büyük bir su kütlesidir; sıcaklığı birkaç derece yükseltmek gün sürebilir. Cihazı sürekli açıp kapatmak yerine sabit bir hedef sıcaklıkta bırakmak daha verimlidir.",
+          en:"A pool is a large body of water; raising it a few degrees can take days. Leaving the unit at a steady target is more efficient than switching it on and off.",
+          de:"Ein Pool ist eine große Wassermasse; wenige Grad können Tage dauern. Eine konstante Zieltemperatur ist effizienter als häufiges Ein- und Ausschalten."}},
+      {h:{tr:"Çalışma aralığı",en:"Operating range",de:"Betriebsbereich"},
+       p:{tr:"Isıtma modunda yaklaşık 9–40 °C, soğutma modunda 8–35 °C su sıcaklığı aralığında çalışır. Havuz örtüsü kullanmak ısı kaybını azaltır ve tüketimi belirgin düşürür.",
+          en:"It works roughly between 9–40 °C water temperature in heating and 8–35 °C in cooling. A pool cover reduces heat loss and noticeably cuts consumption.",
+          de:"Betrieb etwa zwischen 9–40 °C beim Heizen und 8–35 °C beim Kühlen. Eine Poolabdeckung senkt Wärmeverluste deutlich."}}
+     ]},
+
+    {id:'normal',em:"✅",
+     t:{tr:"Bunlar normal, endişelenmeyin",en:"These are normal, don't worry",de:"Das ist normal"},
+     body:[
+      {h:{tr:"Cihazın altından su akması",en:"Water running from underneath",de:"Wasser unter dem Gerät"},
+       p:{tr:"Kılavuzda açıkça yazar: cihaz çalışırken altından daima bir miktar su tahliye olur. Bu havadan yoğuşan sudur, havuz suyu sızıntısı değildir.",
+          en:"The manual states it plainly: some water always drains from underneath while the unit runs. This is condensate from the air, not a pool water leak.",
+          de:"Die Anleitung sagt es klar: Im Betrieb tritt stets etwas Wasser aus. Das ist Kondensat, kein Leck."}},
+      {h:{tr:"Yoğuşma mı, sızıntı mı?",en:"Condensate or a leak?",de:"Kondensat oder Leck?"},
+       p:{tr:"Basit bir ayırt etme yolu var: cihazı kapatın. Su birkaç saat sonra kesiliyorsa yoğuşmadır. Cihaz kapalıyken de akmaya devam ediyorsa havuz suyu sızıyordur; bunu bildirin.",
+          en:"There's a simple test: switch the unit off. If the water stops after a few hours, it's condensate. If it keeps running while the unit is off, pool water is leaking — report it.",
+          de:"Einfacher Test: Gerät ausschalten. Hört das Wasser nach einigen Stunden auf, ist es Kondensat. Läuft es weiter, tritt Poolwasser aus — melden."}},
+      {h:{tr:"Serpantinde buzlanma",en:"Frost on the coil",de:"Reif am Register"},
+       p:{tr:"Serin havada evaporatörde bir miktar buz oluşabilir ve cihaz kendi kendine defrost yapar. Buz tüm üniteyi kaplıyor ve saatlerce çözülmüyorsa hava akışı engelli olabilir.",
+          en:"In cool weather some ice can form on the evaporator and the unit defrosts itself. If ice covers the whole unit and won't clear for hours, airflow may be blocked.",
+          de:"Bei kühlem Wetter kann sich Eis bilden; das Gerät taut selbst ab. Bleibt das Gerät stundenlang vereist, ist der Luftstrom evtl. blockiert."}}
+     ]},
+
+    {id:'save',em:"💡",
+     t:{tr:"Verimli kullanım",en:"Using it efficiently",de:"Effizient betreiben"},
+     body:[
+      {h:{tr:"Havuz örtüsü en büyük tasarruf",en:"A cover is the biggest saving",de:"Die Abdeckung spart am meisten"},
+       p:{tr:"Havuzdaki ısı kaybının çoğu yüzeyden buharlaşmayla olur. Kullanılmadığı saatlerde havuzu örtmek, ısı pompasının çalışma süresini belirgin biçimde kısaltır.",
+          en:"Most heat loss happens through evaporation at the surface. Covering the pool when it's not in use noticeably shortens the heat pump's running time.",
+          de:"Der größte Wärmeverlust entsteht durch Verdunstung. Abdecken bei Nichtnutzung verkürzt die Laufzeit deutlich."}},
+      {h:{tr:"Hedefi sabit tutun",en:"Keep the target steady",de:"Zieltemperatur konstant halten"},
+       p:{tr:"Havuzu her seferinde soğuktan ısıtmak, sabit sıcaklıkta tutmaktan daha pahalıdır. Sezon boyunca tek bir hedef sıcaklık belirleyin.",
+          en:"Reheating the pool from cold each time costs more than holding a steady temperature. Pick one target for the season.",
+          de:"Jedes Mal von kalt aufzuheizen kostet mehr als eine konstante Temperatur. Eine Zieltemperatur für die Saison wählen."}},
+      {h:{tr:"Filtre pompası saatlerini uyumlayın",en:"Align the filter pump hours",de:"Pumpenzeiten abstimmen"},
+       p:{tr:"Isı pompası yalnızca su dolaşırken ısıtır. Filtre pompasını günün en sıcak saatlerini kapsayacak şekilde ayarlamak verimi artırır.",
+          en:"The heat pump only heats while water circulates. Setting the filter pump to cover the warmest hours improves efficiency.",
+          de:"Die Wärmepumpe heizt nur bei Zirkulation. Filterpumpe auf die wärmsten Stunden legen."}}
+     ]},
+
+    {id:'care',em:"🧰",
+     t:{tr:"Düzenli bakım",en:"Regular maintenance",de:"Regelmäßige Wartung"},
+     body:[
+      {h:{tr:"Havuz filtresini temizleyin",en:"Clean the pool filter",de:"Poolfilter reinigen"},
+       p:{tr:"Kılavuzun bakım maddesi net: kirli veya tıkalı filtre üniteye hasar verebilir. Havuzu ve filtreleme sistemini düzenli temizleyin — bu, en sık görülen su akış arızasının da ana nedenidir.",
+          en:"The manual is clear: a dirty or clogged filter can damage the unit. Clean the pool and filtration system regularly — it's also the main cause of the most common flow fault.",
+          de:"Die Anleitung ist eindeutig: Ein verschmutzter Filter kann das Gerät beschädigen. Pool und Filteranlage regelmäßig reinigen."}},
+      {h:{tr:"Su seviyesini takip edin",en:"Watch the water level",de:"Wasserstand beobachten"},
+       p:{tr:"Seviye skimmer ağzının altına inerse pompa hava çeker, akış kesilir ve cihaz durur. Özellikle sıcak günlerde buharlaşma hızlıdır.",
+          en:"If the level drops below the skimmer, the pump draws air, flow stops and the unit shuts down. Evaporation is fast on hot days.",
+          de:"Sinkt der Pegel unter den Skimmer, zieht die Pumpe Luft und das Gerät stoppt. An heißen Tagen verdunstet viel."}},
+      {h:{tr:"Su kimyasını dengede tutun",en:"Keep the water chemistry balanced",de:"Wasserchemie im Gleichgewicht"},
+       p:{tr:"Dengesiz pH ve yüksek klor, ısı eşanjörünü korozyona uğratır. Kimyasalları doğrudan skimmer'a değil, havuza dengeli şekilde ekleyin.",
+          en:"Unbalanced pH and high chlorine corrode the heat exchanger. Add chemicals to the pool evenly, never straight into the skimmer.",
+          de:"Unausgeglichener pH und hohes Chlor greifen den Wärmetauscher an. Chemikalien gleichmäßig in den Pool geben, nicht in den Skimmer."}},
+      {h:{tr:"Önünü açık tutun",en:"Keep the front clear",de:"Front frei halten"},
+       p:{tr:"Hava giriş ve çıkışında yaprak, bitki veya eşya olmamalı. Tıkalı hava akışı yüksek basınç arızasının en sık nedenidir.",
+          en:"No leaves, plants or objects at the air inlet and outlet. Blocked airflow is the most common cause of high-pressure faults.",
+          de:"Keine Blätter, Pflanzen oder Gegenstände an Luftein- und -austritt."}}
+     ]},
+
+    {id:'winter',em:"❄️",
+     t:{tr:"Kış hazırlığı",en:"Getting ready for winter",de:"Vorbereitung auf den Winter"},
+     body:[
+      {h:{tr:"Suyu mutlaka boşaltın",en:"Always drain the water",de:"Wasser unbedingt ablassen"},
+       p:{tr:"Cihaz uzun süre duracaksa — özellikle kış mevsiminde — suyu su pompasının altından boşaltmalısınız. Bu, kılavuzdaki en kritik bakım maddesidir.",
+          en:"If the unit will stand idle for a long period — especially over winter — drain the water from beneath the pump. This is the most critical maintenance item in the manual.",
+          de:"Bei längerem Stillstand, besonders im Winter, das Wasser unterhalb der Pumpe ablassen. Der kritischste Wartungspunkt."}},
+      {h:{tr:"Donma hasarı garanti dışıdır",en:"Freeze damage isn't covered",de:"Frostschaden ist ausgeschlossen"},
+       p:{tr:"Kış aylarında cihazın kapatılmaması veya su devresinin boşaltılmaması sonucu oluşan donma hasarları garanti kapsamı dışındadır. İçeride kalan su donunca eşanjör çatlar ve bu onarımı pahalı bir arızadır.",
+          en:"Freeze damage from not switching off or not draining in winter is outside warranty. Trapped water freezes, cracks the exchanger, and that's an expensive repair.",
+          de:"Frostschäden durch fehlendes Abschalten oder Entleeren sind ausgeschlossen. Eingeschlossenes Wasser sprengt den Tauscher."}},
+      {h:{tr:"Kışlık örtü kullanın",en:"Use a winter cover",de:"Winterabdeckung verwenden"},
+       p:{tr:"Ünite kış mevsimine uygun hale getirildikten sonra özel kışlık ısı pompası örtüsü ile kapatılması tercih edilir.",
+          en:"Once the unit is winterised, covering it with a dedicated winter heat pump cover is preferable.",
+          de:"Nach dem Winterfestmachen ist eine spezielle Winterabdeckung vorzuziehen."}},
+      {h:{tr:"Sezon başında kontrol",en:"Check at the start of the season",de:"Kontrolle zum Saisonstart"},
+       p:{tr:"Cihaz tekrar çalışmaya başlamadan önce ünitede yeterli su olup olmadığını kontrol edin. Susuz çalıştırma ciddi hasara yol açar.",
+          en:"Before the unit starts running again, check there's enough water in it. Running dry causes serious damage.",
+          de:"Vor dem Wiederanlauf prüfen, ob genug Wasser im Gerät ist. Trockenlauf verursacht schwere Schäden."}}
+     ]},
+
+    {id:'warranty',em:"📄",
+     t:{tr:"Garanti neyi kapsamaz?",en:"What the warranty doesn't cover",de:"Was die Garantie nicht abdeckt"},
+     body:[
+      {h:{tr:"Yetkisiz müdahale",en:"Unauthorised intervention",de:"Unbefugte Eingriffe"},
+       p:{tr:"Yetkili servis dışında yapılan tamir, gaz dolumu, elektrik bağlantısı değişikliği veya sökme-takma işlemleri garantiyi düşürür.",
+          en:"Repairs, gas refills, wiring changes or dismantling by anyone other than authorised service void the warranty.",
+          de:"Reparaturen, Gasbefüllung, Verkabelungsänderungen oder Demontage außerhalb des Service heben die Garantie auf."}},
+      {h:{tr:"Su kaynaklı sorunlar",en:"Water-related problems",de:"Wasserbedingte Probleme"},
+       p:{tr:"Aşırı kireçli, tortulu veya kirli sudan kaynaklanan tıkanma ve arızalar kapsam dışıdır. Havuz kimyası dengesizse eşanjör korozyonu da bu kapsama girer.",
+          en:"Blockages and faults from very hard, silty or dirty water are excluded — including exchanger corrosion from unbalanced pool chemistry.",
+          de:"Verstopfungen durch kalkhaltiges oder schmutziges Wasser sind ausgeschlossen, ebenso Korrosion durch unausgeglichene Wasserchemie."}},
+      {h:{tr:"Elektrik kaynaklı hasarlar",en:"Electrical damage",de:"Elektrische Schäden"},
+       p:{tr:"Yüksek veya düşük voltaj, ani dalgalanmalar, yanlış tesisat ve topraklama eksikliği nedeniyle oluşan hasarlar kapsam dışıdır.",
+          en:"Damage from high or low voltage, surges, incorrect wiring or missing earthing is excluded.",
+          de:"Schäden durch Über-/Unterspannung, Spitzen, falsche Verkabelung oder fehlende Erdung sind ausgeschlossen."}},
+      {h:{tr:"Yanlış kullanım ve dış etkenler",en:"Misuse and external causes",de:"Fehlgebrauch und äußere Ursachen"},
+       p:{tr:"Susuz çalıştırma, kılavuza aykırı kullanım, nakliye hasarı, darbe, düşme ve doğal afetler kapsam dışıdır.",
+          en:"Running dry, use contrary to the manual, transport damage, impacts, drops and natural disasters are excluded.",
+          de:"Trockenlauf, anleitungswidriger Betrieb, Transportschäden, Stöße und Naturereignisse sind ausgeschlossen."}}
+     ]},
+
+    {id:'app',em:"📱",
+     t:{tr:"Telefondan kontrol (Wi-Fi)",en:"Control from your phone (Wi-Fi)",de:"Steuerung per Smartphone (WLAN)"},
+     body:[
+      {h:{tr:"Smart Life uygulaması",en:"The Smart Life app",de:"Die Smart-Life-App"},
+       p:{tr:"Cihaz \"Smart Life\" uygulamasıyla kullanılabilir (Android ve iOS). Uygulamayı indirip ülkenizi ve e-posta adresinizi girerek hesap oluşturun.",
+          en:"The unit works with the \"Smart Life\" app (Android and iOS). Download it, then create an account with your country and email.",
+          de:"Das Gerät funktioniert mit der App „Smart Life\" (Android und iOS). Konto mit Land und E-Mail anlegen."}},
+      {h:{tr:"Eşleştirme",en:"Pairing",de:"Kopplung"},
+       p:{tr:"Panelde ilgili tuşlara 3 saniye basılı tutunca Wi-Fi simgesi hızlı yanıp söner; uygulamada \"Cihaz Ekle\" ile eşleştirirsiniz. Varsayılan mod başarısız olursa uyumluluk modunu deneyin.",
+          en:"Hold the relevant panel keys for 3 seconds until the Wi-Fi icon flashes quickly, then pair via \"Add Device\" in the app. If default mode fails, try compatibility mode.",
+          de:"Tasten 3 Sekunden halten, bis das WLAN-Symbol schnell blinkt, dann in der App „Gerät hinzufügen\". Bei Fehlschlag Kompatibilitätsmodus."}},
+      {h:{tr:"Wi-Fi ağı 2,4 GHz olmalı",en:"The Wi-Fi must be 2.4 GHz",de:"WLAN muss 2,4 GHz sein"},
+       p:{tr:"Cihaz yalnızca 2,4 GHz ağa bağlanır. Telefonunuz 5 GHz ağdaysa eşleştirme başarısız olur.",
+          en:"The unit only connects to 2.4 GHz networks. If your phone is on 5 GHz, pairing will fail.",
+          de:"Das Gerät verbindet sich nur mit 2,4-GHz-Netzen; bei 5 GHz schlägt die Kopplung fehl."}}
+     ]},
+
+    {id:'safety',em:"⚠️",
+     t:{tr:"Güvenlik",en:"Safety",de:"Sicherheit"},
+     body:[
+      {h:{tr:"Elektrik panosunu açmayın",en:"Don't open the electrical panel",de:"Schaltkasten nicht öffnen"},
+       p:{tr:"Elektrik bölmesinde ölümcül gerilim bulunur ve cihaz kapalıyken bile kondansatörlerde yük kalabilir. Havuz çevresinde su bulunması riski artırır.",
+          en:"The electrical compartment carries lethal voltage and capacitors can stay charged when off. Water around a pool makes the risk greater.",
+          de:"Im Schaltkasten liegt lebensgefährliche Spannung an; Kondensatoren bleiben geladen. Wasser am Pool erhöht das Risiko."}},
+      {h:{tr:"Soğutucu devresine dokunmayın",en:"Don't touch the refrigerant circuit",de:"Kältekreis nicht berühren"},
+       p:{tr:"Cihaz R32 soğutucu akışkan kullanır. Bakır borular ve gaz devresine müdahale sertifika gerektirir.",
+          en:"The unit uses R32 refrigerant. Working on the copper lines or gas circuit requires certification.",
+          de:"Das Gerät nutzt R32. Arbeiten am Kältekreis erfordern eine Zertifizierung."}},
+      {h:{tr:"Sigorta tekrar atıyorsa",en:"If the breaker keeps tripping",de:"Wenn die Sicherung auslöst"},
+       p:{tr:"Bir kez kaldırabilirsiniz. Tekrar atıyorsa cihaza dokunmayın ve tekrar denemeyin; doğrudan servise bildirin.",
+          en:"You may reset it once. If it trips again, don't touch the unit and don't retry — report it to service.",
+          de:"Einmal zurücksetzen ist erlaubt. Löst sie erneut aus, Service melden."}},
+      {h:{tr:"Fanı elle döndürmeyin",en:"Never turn the fan by hand",de:"Ventilator nie von Hand drehen"},
+       p:{tr:"Cihaz beklemede görünse bile fan her an çalışabilir. Izgaraya parmak veya alet sokmayın.",
+          en:"The fan can start at any moment even if the unit looks idle. Don't put fingers or tools through the grille.",
+          de:"Der Ventilator kann jederzeit anlaufen. Keine Finger oder Werkzeuge ins Gitter."}}
+     ]}
+  ]
+};
+
 /* ---------- seriler ---------- */
 const SERIES = {
   varmup:{label:"Varm Up", sub:UI.varmupSub, hint:UI.varmupHint, ic:"🌀", faults:FAULTS_VARMUP},
@@ -819,7 +1163,7 @@ const COUNTRIES = [
 const cName = o => o[LANG] || o.en;
 
 /* ===================== DURUM ===================== */
-const state = {series:null, mode:null, history:[], report:{}, tried:[]};
+const state = {series:null, infoSeries:null, mode:null, history:[], report:{}, tried:[]};
 const view = document.getElementById('view');
 const backBtn = document.getElementById('backBtn');
 const rail = document.getElementById('rail');
@@ -875,26 +1219,94 @@ const updateNet = () => offBar.classList.toggle('show', !navigator.onLine);
 window.addEventListener('online',updateNet); window.addEventListener('offline',updateNet);
 /* ===================== EKRANLAR ===================== */
 
-/* 1 — cihaz seçimi (artık ilk adım) */
+/* 1 — ana sayfa: iki giriş */
 function home(){
-  setRail(1);
+  setRail(0);
   view.innerHTML = `
     <section class="hero">
       <div class="kick">${t(UI.heroKick)}</div>
       <h1>${t(UI.heroH1)}</h1>
       <p>${t(UI.heroP)}</p>
     </section>
-    <div class="lead">${t(UI.step1)} · ${t(UI.whichDevice)}</div>
-    <p style="margin:-4px 2px 12px;color:var(--soft);font-size:13px">${t(UI.whichDeviceS)}</p>
+    <div class="lead">${t(UI.homeLead)}</div>
+    <button class="pick" id="faultEntry">
+      <div class="ic" style="background:var(--red-wash)">🛠</div>
+      <div class="tx"><b>${t(UI.faultT)}</b><span>${t(UI.faultS)}</span></div>
+      <div class="arr">›</div>
+    </button>
+    <button class="pick" id="infoEntry">
+      <div class="ic">📖</div>
+      <div class="tx"><b>${t(UI.infoT)}</b><span>${t(UI.infoS)}</span></div>
+      <div class="arr">›</div>
+    </button>`;
+  document.getElementById('faultEntry').onclick = () => go(devicePick);
+  document.getElementById('infoEntry').onclick  = () => go(infoPick);
+}
+
+/* 1b — arıza akışı: cihaz seçimi */
+function devicePick(){
+  setRail(1);
+  view.innerHTML = `
+    <div class="step-h"><div class="kick">${t(UI.step1)}</div>
+      <h2>${t(UI.whichDevice)}</h2><p>${t(UI.whichDeviceS)}</p></div>
     ${Object.entries(SERIES).map(([k,s])=>`
       <button class="pick" data-s="${k}">
         <div class="ic">${s.ic}</div>
         <div class="tx"><b>${esc(s.label)}</b><span>${esc(t(s.sub))} — ${esc(t(s.hint))}</span></div>
         <div class="arr">›</div>
       </button>`).join('')}`;
-  view.querySelectorAll('.pick').forEach(b=>{
+  view.querySelectorAll('.pick[data-s]').forEach(b=>{
     b.onclick = () => { state.series = b.dataset.s; go(startPick); };
   });
+}
+
+/* --- bilgilendirme: cihaz seçimi --- */
+function infoPick(){
+  setRail(0);
+  view.innerHTML = `
+    <div class="step-h"><div class="kick">${t(UI.infoTopicsH)}</div>
+      <h2>${t(UI.infoPickH)}</h2><p>${t(UI.infoPickS)}</p></div>
+    ${Object.entries(SERIES).map(([k,s])=>`
+      <button class="pick" data-s="${k}">
+        <div class="ic">${s.ic}</div>
+        <div class="tx"><b>${esc(s.label)}</b><span>${esc(t(s.sub))}</span></div>
+        <div class="arr">›</div>
+      </button>`).join('')}`;
+  view.querySelectorAll('.pick').forEach(b=>{
+    b.onclick = () => { state.infoSeries = b.dataset.s; go(infoTopics); };
+  });
+}
+
+/* --- bilgilendirme: konu listesi --- */
+function infoTopics(){
+  setRail(0);
+  const k = state.infoSeries, s = SERIES[k];
+  view.innerHTML = `
+    <div class="step-h"><div class="kick">${esc(s.label)}</div>
+      <h2>${t(UI.infoTopicsH)}</h2><p>${t(UI.infoTopicsS)}</p></div>
+    ${INFO[k].map((tp,i)=>`<button class="symp" data-i="${i}">
+      <span class="em">${tp.em}</span><b>${esc(t(tp.t))}</b><span class="arr">›</span></button>`).join('')}
+    <div class="foot-note" style="margin-top:14px">${t(UI.infoManual)}</div>`;
+  view.querySelectorAll('.symp').forEach(b=>{
+    b.onclick = () => go(infoTopic.bind(null, INFO[k][+b.dataset.i]));
+  });
+}
+
+/* --- bilgilendirme: konu içeriği --- */
+function infoTopic(tp){
+  setRail(0);
+  const s = SERIES[state.infoSeries];
+  view.innerHTML = `
+    <div class="step-h"><div class="kick">${esc(s.label)}</div>
+      <h2>${tp.em} ${esc(t(tp.t))}</h2></div>
+    ${tp.body.map(sec=>`<div class="card">
+      <h3 style="color:var(--teal-2);font-size:14px;letter-spacing:0;text-transform:none;margin-bottom:7px">${esc(t(sec.h))}</h3>
+      <p style="margin:0;font-size:13.5px;line-height:1.65;color:var(--soft)">${esc(t(sec.p))}</p>
+    </div>`).join('')}
+    <button class="btn btn-g" id="backTopics">${t(UI.backTopics)}</button>
+    <button class="btn btn-g" id="backHome">${t(UI.backHome)}</button>`;
+  document.getElementById('backTopics').onclick = () => { state.history.pop(); render(); };
+  document.getElementById('backHome').onclick  = () => resetTo(home);
 }
 
 /* 2 — nasıl başlanacağı */
