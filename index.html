@@ -289,9 +289,9 @@ const UI = {
               de:"Geben Sie den Code ein; wir zeigen Ursache und Vorgehen."},
   codeLabel:{tr:"Ekranda görünen kod",en:"Code shown on display",de:"Angezeigter Code"},
   show:{tr:"Göster",en:"Show",de:"Zeigen"},
-  codeHint:{tr:'Sadece <b>sayıyı</b> yazmanız yeterli — "Er" eklemeyin. <b>Er20</b> için ekran ayrıca bir alt sayı gösterir; onu <b>nokta ile</b> ekleyin: <b>20.48</b>',
-            en:'Just type the <b>number</b> — no need for "Er". For <b>Er20</b> the screen also shows a sub-number; add it <b>with a dot</b>: <b>20.48</b>',
-            de:'Nur die <b>Zahl</b> eingeben — kein „Er" nötig. Bei <b>Er20</b> zeigt das Display eine Unternummer; mit <b>Punkt</b> anhängen: <b>20.48</b>'},
+  codeHint:{tr:'Sadece <b>sayıyı</b> yazmanız yeterli — "Er" eklemeyin. <b>Er20</b> için ekran ayrıca bir alt sayı gösterir; onu <b>nokta veya virgülle</b> ekleyin: <b>20.48</b> ya da <b>20,48</b>',
+            en:'Just type the <b>number</b> — no need for "Er". For <b>Er20</b> the screen also shows a sub-number; add it with a <b>dot or comma</b>: <b>20.48</b> or <b>20,48</b>',
+            de:'Nur die <b>Zahl</b> eingeben — kein „Er" nötig. Bei <b>Er20</b> zeigt das Display eine Unternummer; mit <b>Punkt oder Komma</b> anhängen: <b>20.48</b> oder <b>20,48</b>'},
   errEmpty:{tr:"Bir hata kodu girin.",en:"Enter a fault code.",de:"Bitte einen Fehlercode eingeben."},
   errUnknown:{tr:"bu cihazda tanımlı değil. Kodu kontrol edin veya aşağıdaki listeden seçin.",
               en:"isn't defined for this unit. Check it or pick from the list below.",
@@ -1168,7 +1168,7 @@ const view = document.getElementById('view');
 const backBtn = document.getElementById('backBtn');
 const rail = document.getElementById('rail');
 
-const norm = c => (c||"").toString().toLowerCase().replace(/[^0-9.]/g,"");
+const norm = c => (c||"").toString().toLowerCase().replace(/[,،٫]/g,".").replace(/[^0-9.]/g,"");
 const esc = s => (s||"").toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function findFault(series,code){
